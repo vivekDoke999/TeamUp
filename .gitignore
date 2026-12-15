@@ -34,3 +34,5 @@ dist/
 # Local databases
 *.db
 *.sqlite3
+# Migration backups
+migrations/versions_backup/

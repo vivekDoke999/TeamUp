@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -13,7 +14,22 @@ from routers.activity import router as activity_router
 from routers.notifications import router as notifications_router
 
 
-app = FastAPI()
+app = FastAPI(
+    title="TeamUp API",
+    description="Multi-tenant Project and Task Management API",
+    version="1.0.0"
+)
+
+
+# CORS CONFIGURATION
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
 
 # RATE LIMITER CONFIGURATION
 app.state.limiter = limiter
@@ -55,11 +71,13 @@ app.include_router(
 )
 
 
+# HOME
 @app.get("/")
 def home():
     return {"message": "TeamUp API is running"}
 
 
+# HEALTH CHECK
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
