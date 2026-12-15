@@ -189,7 +189,7 @@
 #     }
 
 from sqlalchemy.orm import Session
-from models import Projects, User, ProjectMember, Task, ActivityLog
+from models import Projects, User, ProjectMember, Task, ActivityLog, Notification
 from schemas import ProjectCreate, ProjectUpdate, UserCreate, TaskCreate, TaskUpdate
 from password import hash_password
 from sqlalchemy import or_
@@ -480,3 +480,53 @@ def get_project_activity_logs(db: Session, project_id: int):
     ).order_by(
         ActivityLog.created_at.desc()
     ).all()
+
+
+
+# CREATE NOTIFICATION
+def create_notification(
+    db: Session,
+    user_id: int,
+    project_id: int,
+    message: str,
+    task_id: int = None
+):
+    db_notification = Notification(
+        user_id=user_id,
+        project_id=project_id,
+        task_id=task_id,
+        message=message
+    )
+
+    db.add(db_notification)
+    db.commit()
+    db.refresh(db_notification)
+
+    return db_notification
+
+
+# GET USER NOTIFICATIONS
+def get_user_notifications(db: Session, user_id: int):
+    return db.query(Notification).filter(
+        Notification.user_id == user_id
+    ).order_by(
+        Notification.created_at.desc()
+    ).all()
+
+
+# MARK NOTIFICATION AS READ
+def mark_notification_as_read(db: Session, notification):
+    notification.is_read = True
+
+    db.commit()
+    db.refresh(notification)
+
+    return notification
+
+
+# DELETE NOTIFICATION
+def delete_notification(db: Session, notification):
+    db.delete(notification)
+    db.commit()
+
+    return True

@@ -1,7 +1,7 @@
 
-from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, UniqueConstraint
 from database import Base
-
+from sqlalchemy import Boolean
 
 class User(Base):
     __tablename__ = "users"
@@ -17,7 +17,7 @@ class Projects(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     project_name = Column(String, nullable=False)
-    project_description = Column(String, nullable=False)
+    project_description = Column(Text, nullable=False)
     project_status = Column(String, nullable=False)
 
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
@@ -76,8 +76,31 @@ class ActivityLog(Base):
 
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
-    task_id = Column(Integer, ForeignKey("tasks.id"), nullable=True)
+    task_id = Column(
+    Integer,
+    ForeignKey("tasks.id", ondelete="SET NULL"),
+    nullable=True
+)
 
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    task_id = Column(
+        Integer,
+        ForeignKey("tasks.id", ondelete="SET NULL"),
+        nullable=True
+    )
+    message = Column(String, nullable=False)
+    is_read = Column(Boolean, default=False, nullable=False)
     created_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

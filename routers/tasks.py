@@ -4,16 +4,18 @@ from sqlalchemy.orm import Session
 
 import crud
 from database import get_db
-from schemas import TaskCreate, TaskUpdate
+from schemas import TaskCreate, TaskUpdate, TaskResponse
 from security import get_current_user
 
 router = APIRouter()
 
 
-
-
 # CREATE TASK
-@router.post("/{project_id}", status_code=201)
+@router.post(
+    "/{project_id}",
+    status_code=201,
+    response_model=TaskResponse
+)
 def create_task(
     project_id: int,
     task: TaskCreate,
@@ -23,7 +25,10 @@ def create_task(
     db_project = crud.get_project_by_id(db, project_id)
 
     if db_project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
 
     if db_project.user_id != current_user.id:
         db_member = crud.get_project_member(
@@ -50,7 +55,6 @@ def create_task(
     )
 
     return db_task
-
 
 
 # GET ALL TASKS OF A PROJECT
@@ -83,11 +87,11 @@ def get_project_tasks(
     return crud.get_project_tasks(db, project_id)
 
 
-
 # GET TASK BY ID
-
-# GET TASK BY ID
-@router.get("/{project_id}/{task_id}")
+@router.get(
+    "/{project_id}/{task_id}",
+    response_model=TaskResponse
+)
 def get_task_by_id(
     project_id: int,
     task_id: int,
@@ -97,7 +101,10 @@ def get_task_by_id(
     db_project = crud.get_project_by_id(db, project_id)
 
     if db_project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
 
     if db_project.user_id != current_user.id:
         db_member = crud.get_project_member(
@@ -113,13 +120,19 @@ def get_task_by_id(
     db_task = crud.get_task_by_id(db, task_id)
 
     if db_task is None or db_task.project_id != project_id:
-        raise HTTPException(status_code=404, detail="Task not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
 
     return db_task
 
 
 # UPDATE TASK
-@router.patch("/{project_id}/{task_id}")
+@router.patch(
+    "/{project_id}/{task_id}",
+    response_model=TaskResponse
+)
 def update_task(
     project_id: int,
     task_id: int,
@@ -130,7 +143,10 @@ def update_task(
     db_project = crud.get_project_by_id(db, project_id)
 
     if db_project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
 
     if db_project.user_id != current_user.id:
         db_member = crud.get_project_member(
@@ -146,7 +162,10 @@ def update_task(
     db_task = crud.get_task_by_id(db, task_id)
 
     if db_task is None or db_task.project_id != project_id:
-        raise HTTPException(status_code=404, detail="Task not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
 
     update_data = task.model_dump(exclude_unset=True)
 
@@ -171,7 +190,6 @@ def update_task(
             status_code=400,
             detail="Invalid task priority"
         )
-
 
     # Validate task assignment
     if "assigned_to" in update_data:
@@ -202,9 +220,28 @@ def update_task(
                         detail="User is not an accepted project member"
                     )
 
+    # Save previous assignee
+    previous_assigned_to = db_task.assigned_to
 
     # Update task
     updated_task = crud.update_task(db, db_task, update_data)
+
+    # Create notification when a new user is assigned
+    if (
+        "assigned_to" in update_data
+        and updated_task.assigned_to is not None
+        and updated_task.assigned_to != previous_assigned_to
+    ):
+        crud.create_notification(
+            db=db,
+            user_id=updated_task.assigned_to,
+            project_id=project_id,
+            task_id=updated_task.id,
+            message=(
+                f"You have been assigned a new task: "
+                f"{updated_task.title}"
+            )
+        )
 
     # Record activity
     crud.create_activity_log(
@@ -219,10 +256,6 @@ def update_task(
     return updated_task
 
 
-
-
-# DELETE TASK
-
 # DELETE TASK
 @router.delete("/{project_id}/{task_id}")
 def delete_task(
@@ -231,41 +264,58 @@ def delete_task(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):
+    # Check whether project exists
     db_project = crud.get_project_by_id(db, project_id)
 
     if db_project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
 
+    # Check owner or accepted admin permissions
     if db_project.user_id != current_user.id:
         db_member = crud.get_project_member(
             db, project_id, current_user.id
         )
 
-        if (
-            db_member is None
-            or db_member.status != "accepted"
-            or db_member.role != "admin"
-        ):
+        if db_member is None or db_member.status != "accepted":
             raise HTTPException(
                 status_code=403,
-                detail="Only owner or project admin can delete tasks"
+                detail="You don't have access to this project"
             )
 
+        if db_member.role != "admin":
+            raise HTTPException(
+                status_code=403,
+                detail="Only project owners and admins can delete tasks"
+            )
+
+    # Check whether task exists in this project
     db_task = crud.get_task_by_id(db, task_id)
 
     if db_task is None or db_task.project_id != project_id:
-        raise HTTPException(status_code=404, detail="Task not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
 
+    # Save task title before deletion
     task_title = db_task.title
 
-    crud.delete_task(db, db_task)
-
+    # Create activity log before deleting task
     crud.create_activity_log(
         db=db,
         action="task_deleted",
         description=f"Deleted task: {task_title}",
         user_id=current_user.id,
-        project_id=project_id
+        project_id=project_id,
+        task_id=db_task.id
     )
 
-    return {"message": "Task deleted successfully"}
+    # Delete task
+    crud.delete_task(db, db_task)
+
+    return {
+        "message": "Task deleted successfully"
+    }

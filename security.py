@@ -55,7 +55,10 @@ def verify_access_token(token: str):
 
         user_id = payload.get("sub")
 
-        if user_id is None:
+        if not isinstance(user_id, str) or not user_id.isdigit():
+            return None
+
+        if int(user_id) <= 0:
             return None
 
         return user_id

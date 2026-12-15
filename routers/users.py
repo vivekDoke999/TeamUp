@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -7,6 +7,7 @@ from schemas import UserCreate, UserResponse, UserLogin
 from password import hash_password, verify_password
 from database import get_db
 from security import create_access_token, get_current_user
+from rate_limiter import limiter
 
 import crud
 
@@ -30,9 +31,10 @@ def register_user(
         )
 
 
-
 @router.post("/login")
+@limiter.limit("5/minute")
 def login_user(
+    request: Request,
     user: UserLogin,
     db: Session = Depends(get_db)
 ):
@@ -59,9 +61,10 @@ def login_user(
         "token_type": "bearer"
     }
 
+
 @router.get("/me")
 def get_my_profile(
-    current_user = Depends(get_current_user)
+    current_user=Depends(get_current_user)
 ):
     return {
         "id": current_user.id,

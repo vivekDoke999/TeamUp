@@ -22,3 +22,15 @@ __pycache__/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Build and distribution
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+
+# Local databases
+*.db
+*.sqlite3

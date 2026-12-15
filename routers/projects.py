@@ -8,7 +8,8 @@ from schemas import (
     ProjectCreate,
     ProjectUpdate,
     ProjectMemberCreate,
-    ProjectMemberRoleUpdate
+    ProjectMemberRoleUpdate,
+    ProjectMemberResponse
 )
 from security import get_current_user
 
@@ -32,6 +33,15 @@ def get_all_projects(
     current_user=Depends(get_current_user)
 ):
     return crud.get_all_projects(db, current_user.id)
+
+
+# GET MY PENDING INVITATIONS
+@router.get("/invitations/me")
+def get_my_invitations(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    return crud.get_user_invitations(db, current_user.id)
 
 
 # READ MY PROJECT BY ID
@@ -78,10 +88,12 @@ def update_project(
     db_project = crud.get_project_by_id(db, project_id)
 
     if db_project is None or db_project.user_id != current_user.id:
-        raise HTTPException(status_code=404, detail="Project not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
 
-    updated_project = crud.update_project(db, project_id, project)
-    return updated_project
+    return crud.update_project(db, project_id, project)
 
 
 # PARTIAL UPDATE MY PROJECT
@@ -94,16 +106,27 @@ def update_project_partial(
 ):
     db_project = crud.get_project_by_id(db, project_id)
 
-    if db_project is None or db_project.user_id != current_user.id:
-        raise HTTPException(status_code=404, detail="Project not found")
+    if db_project is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
 
-    updated_project = crud.update_project_partial(db, project_id, project)
+    if db_project.user_id != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Only the project owner can update this project"
+        )
+
+    updated_project = crud.update_project_partial(
+        db, project_id, project
+    )
 
     if updated_project is None:
-        raise HTTPException(status_code=400, detail="Invalid update data")
-
-    if not updated_project:
-        raise HTTPException(status_code=400, detail="No fields provided")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid update data"
+        )
 
     return updated_project
 
@@ -117,14 +140,29 @@ def delete_project(
 ):
     db_project = crud.get_project_by_id(db, project_id)
 
-    if db_project is None or db_project.user_id != current_user.id:
-        raise HTTPException(status_code=404, detail="Project not found")
+    if db_project is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
+
+    if db_project.user_id != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Only the project owner can delete this project"
+        )
 
     crud.delete_project(db, project_id)
 
     return {"message": "Project deleted successfully"}
+
+
 # INVITE USER TO PROJECT
-@router.post("/{project_id}/invite", status_code=201)
+@router.post(
+    "/{project_id}/invite",
+    status_code=201,
+    response_model=ProjectMemberResponse
+)
 def invite_project_member(
     project_id: int,
     invitation: ProjectMemberCreate,
@@ -134,11 +172,13 @@ def invite_project_member(
     db_project = crud.get_project_by_id(db, project_id)
 
     if db_project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
 
-    # Owner has permission
+    # Owner or accepted admin has permission
     if db_project.user_id != current_user.id:
-
         db_member = crud.get_project_member(
             db, project_id, current_user.id
         )
@@ -153,20 +193,50 @@ def invite_project_member(
                 detail="Only owner or project admin can invite members"
             )
 
-    invited_user = crud.get_user_by_username(db, invitation.username)
+    # Find invited user
+    invited_user = crud.get_user_by_username(
+        db, invitation.username
+    )
 
     if invited_user is None:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
 
     if invited_user.id == current_user.id:
-        raise HTTPException(status_code=400, detail="You cannot invite yourself")
+        raise HTTPException(
+            status_code=400,
+            detail="You cannot invite yourself"
+        )
 
-    existing_member = crud.get_project_member(db, project_id, invited_user.id)
+    # Prevent duplicate invitations
+    existing_member = crud.get_project_member(
+        db, project_id, invited_user.id
+    )
 
     if existing_member is not None:
-        raise HTTPException(status_code=409, detail="User already invited or a member")
+        raise HTTPException(
+            status_code=409,
+            detail="User already invited or a member"
+        )
 
-    return crud.create_project_invitation(db, project_id, invited_user.id)
+    # Create project invitation
+    db_member = crud.create_project_invitation(
+        db, project_id, invited_user.id
+    )
+
+    # Create notification
+    crud.create_notification(
+        db=db,
+        user_id=invited_user.id,
+        project_id=project_id,
+        message=f"You have been invited to project: {db_project.project_name}"
+    )
+
+    return db_member
+
+
 # ACCEPT PROJECT INVITATION
 @router.post("/{project_id}/accept")
 def accept_project_invitation(
@@ -174,11 +244,8 @@ def accept_project_invitation(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):
-    # Find invitation for the logged-in user
     db_member = crud.get_project_member(
-        db,
-        project_id,
-        current_user.id
+        db, project_id, current_user.id
     )
 
     if db_member is None:
@@ -187,34 +254,29 @@ def accept_project_invitation(
             detail="Invitation not found"
         )
 
-    # Check invitation status
     if db_member.status != "pending":
         raise HTTPException(
             status_code=400,
             detail="Invitation is not pending"
         )
 
-    # Accept invitation
-    updated_member = crud.update_project_member_status(
-        db,
-        db_member,
-        "accepted"
+    return crud.update_project_member_status(
+        db, db_member, "accepted"
     )
 
-    return updated_member
 
 # REJECT PROJECT INVITATION
-@router.post("/{project_id}/reject")
+@router.post(
+    "/{project_id}/reject",
+    response_model=ProjectMemberResponse
+)
 def reject_project_invitation(
     project_id: int,
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):
-    # Find invitation
     db_member = crud.get_project_member(
-        db,
-        project_id,
-        current_user.id
+        db, project_id, current_user.id
     )
 
     if db_member is None:
@@ -223,29 +285,16 @@ def reject_project_invitation(
             detail="Invitation not found"
         )
 
-    # Check invitation status
     if db_member.status != "pending":
         raise HTTPException(
             status_code=400,
             detail="Invitation is not pending"
         )
 
-    # Reject invitation
-    updated_member = crud.update_project_member_status(
-        db,
-        db_member,
-        "rejected"
+    return crud.update_project_member_status(
+        db, db_member, "rejected"
     )
 
-    return updated_member
-
-# GET MY PENDING INVITATIONS
-@router.get("/invitations/me")
-def get_my_invitations(
-    db: Session = Depends(get_db),
-    current_user=Depends(get_current_user)
-):
-    return crud.get_user_invitations(db, current_user.id)
 
 # GET ALL MEMBERS OF A PROJECT
 @router.get("/{project_id}/members")
@@ -266,7 +315,7 @@ def get_project_members(
     if db_project.user_id == current_user.id:
         return crud.get_project_members(db, project_id)
 
-    # Check whether user is an accepted admin
+    # Check accepted admin membership
     db_member = crud.get_project_member(
         db, project_id, current_user.id
     )
@@ -286,7 +335,6 @@ def get_project_members(
 
 # REMOVE MEMBER FROM PROJECT
 @router.delete("/{project_id}/members/{user_id}")
-
 def remove_project_member(
     project_id: int,
     user_id: int,
@@ -301,7 +349,7 @@ def remove_project_member(
             detail="Project not found"
         )
 
-    # Check whether current user is owner or accepted admin
+    # Check owner or accepted admin permission
     if db_project.user_id != current_user.id:
         current_member = crud.get_project_member(
             db, project_id, current_user.id
@@ -317,7 +365,6 @@ def remove_project_member(
                 detail="Only owner or project admin can remove members"
             )
 
-    # Find target member
     db_member = crud.get_project_member(
         db, project_id, user_id
     )
@@ -342,6 +389,7 @@ def remove_project_member(
 
     return {"message": "Member removed successfully"}
 
+
 # UPDATE PROJECT MEMBER ROLE
 @router.patch("/{project_id}/members/{user_id}/role")
 def update_member_role(
@@ -354,7 +402,10 @@ def update_member_role(
     db_project = crud.get_project_by_id(db, project_id)
 
     if db_project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
 
     if db_project.user_id != current_user.id:
         raise HTTPException(
@@ -368,7 +419,9 @@ def update_member_role(
             detail="Role must be admin or member"
         )
 
-    db_member = crud.get_project_member(db, project_id, user_id)
+    db_member = crud.get_project_member(
+        db, project_id, user_id
+    )
 
     if db_member is None:
         raise HTTPException(
@@ -382,8 +435,6 @@ def update_member_role(
             detail="Only accepted members can have their role changed"
         )
 
-    updated_member = crud.update_project_member_role(
+    return crud.update_project_member_role(
         db, db_member, role_data.role
     )
-
-    return updated_member
