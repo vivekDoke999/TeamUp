@@ -188,13 +188,34 @@
 #         "project_id": project_id
 #     }
 
-from sqlalchemy.orm import Session
-from models import Projects, User, ProjectMember, Task, ActivityLog, Notification
-from schemas import ProjectCreate, ProjectUpdate, UserCreate, TaskCreate, TaskUpdate
-from password import hash_password
-from sqlalchemy import or_
-# CREATE
 
+
+
+from sqlalchemy.orm import Session
+from sqlalchemy import or_
+
+from models import (
+    Projects,
+    User,
+    ProjectMember,
+    Task,
+    ActivityLog,
+    Notification
+)
+
+from schemas import (
+    ProjectCreate,
+    ProjectUpdate,
+    UserCreate,
+    UserUpdate,
+    TaskCreate,
+    TaskUpdate
+)
+
+from password import hash_password
+
+
+# CREATE PROJECT
 def create_project(db: Session, project: ProjectCreate, user_id: int):
     db_project = Projects(
         project_name=project.project_name,
@@ -210,11 +231,8 @@ def create_project(db: Session, project: ProjectCreate, user_id: int):
     return db_project
 
 
-
-# READ ALL
-
+# READ ALL PROJECTS
 def get_all_projects(db: Session, user_id: int):
-
     member_projects = db.query(
         ProjectMember.project_id
     ).filter(
@@ -229,21 +247,86 @@ def get_all_projects(db: Session, user_id: int):
         )
     ).all()
 
-# READ BY ID
-def get_project_by_id(db: Session, project_id: int):
 
+# GET PROJECT SUMMARIES
+def get_project_summaries(db: Session, user_id: int):
+    projects = get_all_projects(db, user_id)
+
+    summaries = []
+
+    for project in projects:
+        tasks = db.query(Task).filter(
+            Task.project_id == project.id
+        ).all()
+
+        total_tasks = len(tasks)
+
+        completed_tasks = sum(
+            1 for task in tasks
+            if task.status == "completed"
+        )
+
+        progress = (
+            round(completed_tasks / total_tasks * 100)
+            if total_tasks else 0
+        )
+
+        members = db.query(
+            ProjectMember,
+            User.username
+        ).join(
+            User,
+            ProjectMember.user_id == User.id
+        ).filter(
+            ProjectMember.project_id == project.id,
+            ProjectMember.status == "accepted"
+        ).all()
+
+        latest_activity = db.query(ActivityLog).filter(
+            ActivityLog.project_id == project.id
+        ).order_by(
+            ActivityLog.created_at.desc()
+        ).first()
+
+        summaries.append({
+            "id": project.id,
+            "project_name": project.project_name,
+            "project_description": project.project_description,
+            "project_status": project.project_status,
+            "user_id": project.user_id,
+            "total_tasks": total_tasks,
+            "completed_tasks": completed_tasks,
+            "progress": progress,
+            "members": [
+                {
+                    "user_id": member.user_id,
+                    "username": username,
+                    "role": member.role
+                }
+                for member, username in members
+            ],
+            "last_activity": (
+                latest_activity.created_at
+                if latest_activity else None
+            )
+        })
+
+    return summaries
+
+
+# READ PROJECT BY ID
+def get_project_by_id(db: Session, project_id: int):
     return db.query(Projects).filter(
         Projects.id == project_id
     ).first()
 
 
-# UPDATE
+# UPDATE PROJECT
 def update_project(
     db: Session,
     project_id: int,
     project: ProjectCreate
 ):
-
     db_project = get_project_by_id(db, project_id)
 
     if db_project is None:
@@ -259,13 +342,12 @@ def update_project(
     return db_project
 
 
-# PARTIAL UPDATE
+# PARTIAL UPDATE PROJECT
 def update_project_partial(
     db: Session,
     project_id: int,
     project: ProjectUpdate
 ):
-
     db_project = get_project_by_id(db, project_id)
 
     if db_project is None:
@@ -288,9 +370,8 @@ def update_project_partial(
     return db_project
 
 
-# DELETE
+# DELETE PROJECT
 def delete_project(db: Session, project_id: int):
-
     db_project = get_project_by_id(db, project_id)
 
     if db_project is None:
@@ -304,7 +385,6 @@ def delete_project(db: Session, project_id: int):
 
 # USER REGISTRATION
 def create_user(db: Session, user: UserCreate):
-
     hashed_password = hash_password(user.password)
 
     db_user = User(
@@ -320,13 +400,49 @@ def create_user(db: Session, user: UserCreate):
     return db_user
 
 
-# GEt use by name ...............................................................
+# GET USER BY USERNAME
 def get_user_by_username(db: Session, username: str):
-    return db.query(User).filter(User.username == username).first()
-##get by id in db................................................
+    return db.query(User).filter(
+        User.username == username
+    ).first()
+
+
 # GET USER BY ID
 def get_user_by_id(db: Session, user_id: int):
-    return db.query(User).filter(User.id == user_id).first()
+    return db.query(User).filter(
+        User.id == user_id
+    ).first()
+
+
+# UPDATE USER PROFILE
+def update_user_profile(
+    db: Session,
+    db_user: User,
+    update_data: dict
+):
+    for key, value in update_data.items():
+        setattr(db_user, key, value)
+
+    db.commit()
+    db.refresh(db_user)
+
+    return db_user
+
+
+# CHANGE USER PASSWORD
+def update_user_password(
+    db: Session,
+    db_user: User,
+    new_password: str
+):
+    db_user.password = hash_password(new_password)
+
+    db.commit()
+    db.refresh(db_user)
+
+    return db_user
+
+
 # CHECK PROJECT MEMBERSHIP
 def get_project_member(db: Session, project_id: int, user_id: int):
     return db.query(ProjectMember).filter(
@@ -335,12 +451,32 @@ def get_project_member(db: Session, project_id: int, user_id: int):
     ).first()
 
 
-# CREATE PROJECT INVITATION
+# CREATE OR REACTIVATE PROJECT INVITATION
 def create_project_invitation(
     db: Session,
     project_id: int,
     user_id: int
 ):
+    existing_member = get_project_member(
+        db, project_id, user_id
+    )
+
+    if existing_member is not None:
+
+        if existing_member.status != "rejected":
+            raise ValueError(
+                "User already invited or a member"
+            )
+
+        # Reactivate previously rejected invitation
+        existing_member.status = "pending"
+        existing_member.role = "member"
+
+        db.commit()
+        db.refresh(existing_member)
+
+        return existing_member
+
     db_member = ProjectMember(
         project_id=project_id,
         user_id=user_id,
@@ -357,9 +493,16 @@ def create_project_invitation(
 
 # GET ALL PROJECT MEMBERS
 def get_project_members(db: Session, project_id: int):
-    return db.query(ProjectMember).filter(
+    return db.query(
+        ProjectMember,
+        User.username
+    ).join(
+        User,
+        ProjectMember.user_id == User.id
+    ).filter(
         ProjectMember.project_id == project_id
     ).all()
+
 
 # UPDATE PROJECT INVITATION STATUS
 def update_project_member_status(
@@ -367,12 +510,21 @@ def update_project_member_status(
     db_member: ProjectMember,
     status: str
 ):
+    allowed_statuses = ["accepted", "rejected"]
+
+    if status not in allowed_statuses:
+        raise ValueError("Invalid invitation status")
+
+    if db_member.status != "pending":
+        raise ValueError("Only pending invitations can be updated")
+
     db_member.status = status
 
     db.commit()
     db.refresh(db_member)
 
     return db_member
+
 
 # GET PENDING INVITATIONS FOR A USER
 def get_user_invitations(db: Session, user_id: int):
@@ -381,11 +533,14 @@ def get_user_invitations(db: Session, user_id: int):
         ProjectMember.status == "pending"
     ).all()
 
+
 # REMOVE PROJECT MEMBER
 def remove_project_member(db: Session, db_member: ProjectMember):
     db.delete(db_member)
     db.commit()
+
     return True
+
 
 # UPDATE PROJECT MEMBER ROLE
 def update_project_member_role(
@@ -407,7 +562,9 @@ def create_task(db: Session, task: TaskCreate, project_id: int):
         title=task.title,
         description=task.description,
         priority=task.priority,
-        project_id=project_id
+        project_id=project_id,
+        assigned_to=None,
+        due_date=task.due_date
     )
 
     db.add(db_task)
@@ -450,7 +607,7 @@ def delete_task(db: Session, db_task: Task):
     return True
 
 
-
+# CREATE ACTIVITY LOG
 def create_activity_log(
     db: Session,
     action: str,
@@ -474,13 +631,13 @@ def create_activity_log(
     return db_activity
 
 
+# GET PROJECT ACTIVITY LOGS
 def get_project_activity_logs(db: Session, project_id: int):
     return db.query(ActivityLog).filter(
         ActivityLog.project_id == project_id
     ).order_by(
         ActivityLog.created_at.desc()
     ).all()
-
 
 
 # CREATE NOTIFICATION

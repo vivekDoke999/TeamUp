@@ -1,7 +1,18 @@
 
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, UniqueConstraint
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Text,
+    ForeignKey,
+    UniqueConstraint,
+    Boolean,
+    Date,
+    DateTime,
+)
 from database import Base
-from sqlalchemy import Boolean
+from datetime import datetime, timezone
+
 
 class User(Base):
     __tablename__ = "users"
@@ -27,17 +38,17 @@ class ProjectMember(Base):
     __tablename__ = "project_members"
 
     id = Column(Integer, primary_key=True, index=True)
-
     project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
-
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-
     role = Column(String, nullable=False, default="member")
-
     status = Column(String, nullable=False, default="pending")
 
     __table_args__ = (
-        UniqueConstraint("project_id", "user_id", name="unique_project_member"),
+        UniqueConstraint(
+            "project_id",
+            "user_id",
+            name="unique_project_member"
+        ),
     )
 
 
@@ -62,25 +73,24 @@ class Task(Base):
         nullable=True
     )
 
-from sqlalchemy import DateTime
-from datetime import datetime, timezone
+    due_date = Column(Date, nullable=True)
 
 
 class ActivityLog(Base):
     __tablename__ = "activity_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-
     action = Column(String, nullable=False)
     description = Column(String, nullable=False)
 
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+
     task_id = Column(
-    Integer,
-    ForeignKey("tasks.id", ondelete="SET NULL"),
-    nullable=True
-)
+        Integer,
+        ForeignKey("tasks.id", ondelete="SET NULL"),
+        nullable=True
+    )
 
     created_at = Column(
         DateTime(timezone=True),
@@ -88,19 +98,23 @@ class ActivityLog(Base):
         nullable=False
     )
 
+
 class Notification(Base):
     __tablename__ = "notifications"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+
     task_id = Column(
         Integer,
         ForeignKey("tasks.id", ondelete="SET NULL"),
         nullable=True
     )
+
     message = Column(String, nullable=False)
     is_read = Column(Boolean, default=False, nullable=False)
+
     created_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

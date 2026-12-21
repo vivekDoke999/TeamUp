@@ -247,3 +247,68 @@ def test_member_cannot_delete_task(
     )
 
     assert get_response.status_code == 200
+
+
+def test_create_task_with_due_date(auth_client):
+    project_response = auth_client.post(
+        "/projects/",
+        json={
+            "project_name": "Due Date Test Project",
+            "project_description": "Testing task due dates",
+            "project_status": "active"
+        }
+    )
+
+    assert project_response.status_code == 201
+    project_id = project_response.json()["id"]
+
+    response = auth_client.post(
+        f"/tasks/{project_id}",
+        json={
+            "title": "Task With Deadline",
+            "description": "Testing due date creation",
+            "priority": "high",
+            "due_date": "2026-12-25"
+        }
+    )
+
+    assert response.status_code == 201
+    assert response.json()["title"] == "Task With Deadline"
+    assert response.json()["due_date"] == "2026-12-25"
+
+
+def test_update_task_due_date(auth_client):
+    project_response = auth_client.post(
+        "/projects/",
+        json={
+            "project_name": "Update Due Date Project",
+            "project_description": "Testing due date updates",
+            "project_status": "active"
+        }
+    )
+
+    assert project_response.status_code == 201
+    project_id = project_response.json()["id"]
+
+    task_response = auth_client.post(
+        f"/tasks/{project_id}",
+        json={
+            "title": "Task To Update",
+            "description": "Testing deadline updates",
+            "priority": "medium"
+        }
+    )
+
+    assert task_response.status_code == 201
+    task_id = task_response.json()["id"]
+    assert task_response.json()["due_date"] is None
+
+    response = auth_client.patch(
+        f"/tasks/{project_id}/{task_id}",
+        json={
+            "due_date": "2026-12-28"
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json()["due_date"] == "2026-12-28"

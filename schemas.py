@@ -1,25 +1,81 @@
 
-from pydantic import BaseModel, Field, ConfigDict, EmailStr
-from typing import Optional
-from datetime import datetime
+from pydantic import (
+    BaseModel,
+    Field,
+    ConfigDict,
+    EmailStr,
+    BeforeValidator,
+)
+from typing import Optional, Annotated, Literal
+from datetime import datetime, date
 
 
-# Project Schemas
+# ==================================================
+# REUSABLE VALIDATION
+# ==================================================
+
+def clean_project_text(value: object) -> object:
+    if isinstance(value, str):
+        return value.strip()
+    return value
+
+
+# Project and Task Text Validation
+ProjectText = Annotated[
+    str,
+    BeforeValidator(clean_project_text),
+    Field(min_length=3),
+]
+
+
+# Username Validation
+Username = Annotated[
+    str,
+    BeforeValidator(clean_project_text),
+    Field(
+        min_length=3,
+        max_length=30,
+        pattern=r"^[a-zA-Z0-9_]+$",
+    ),
+]
+
+
+# ==================================================
+# ENUM / LITERAL VALIDATION
+# ==================================================
+
+# Task Priority
+Priority = Literal["low", "medium", "high"]
+
+# Task Status
+TaskStatus = Literal["todo", "in_progress", "completed"]
+
+# Project Member Role
+MemberRole = Literal["admin", "member"]
+
+
+# ==================================================
+# PROJECT SCHEMAS
+# ==================================================
+
 class ProjectCreate(BaseModel):
-    project_name: str = Field(min_length=3)
-    project_description: str = Field(min_length=3)
-    project_status: str = Field(min_length=3)
+    project_name: ProjectText
+    project_description: ProjectText
+    project_status: ProjectText
 
 
 class ProjectUpdate(BaseModel):
-    project_name: Optional[str] = Field(default=None, min_length=3)
-    project_description: Optional[str] = Field(default=None, min_length=3)
-    project_status: Optional[str] = Field(default=None, min_length=3)
+    project_name: Optional[ProjectText] = None
+    project_description: Optional[ProjectText] = None
+    project_status: Optional[ProjectText] = None
 
 
-# User Schemas
+# ==================================================
+# USER SCHEMAS
+# ==================================================
+
 class UserCreate(BaseModel):
-    username: str = Field(min_length=3, max_length=30)
+    username: Username
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
 
@@ -33,16 +89,40 @@ class UserResponse(BaseModel):
 
 
 class UserLogin(BaseModel):
-    username: str = Field(min_length=3, max_length=30)
+    username: Username
     password: str = Field(min_length=1, max_length=128)
 
 
-# Project Member Schemas
+class UserUpdate(BaseModel):
+    username: Username | None = None
+    email: EmailStr | None = None
+
+
+class ChangePassword(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+# ==================================================
+# PROJECT MEMBER SCHEMAS
+# ==================================================
+
 class ProjectMemberCreate(BaseModel):
-    username: str
+    username: Username
 
 
 class ProjectMemberResponse(BaseModel):
+    id: int
+    project_id: int
+    user_id: int
+    username: str
+    role: str
+    status: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ProjectMemberBasicResponse(BaseModel):
     id: int
     project_id: int
     user_id: int
@@ -53,22 +133,27 @@ class ProjectMemberResponse(BaseModel):
 
 
 class ProjectMemberRoleUpdate(BaseModel):
-    role: str
+    role: MemberRole
 
 
-# Task Schemas
+# ==================================================
+# TASK SCHEMAS
+# ==================================================
+
 class TaskCreate(BaseModel):
-    title: str
-    description: str | None = None
-    priority: str = "medium"
+    title: ProjectText
+    description: ProjectText | None = None
+    priority: Priority = "medium"
+    due_date: date | None = None
 
 
 class TaskUpdate(BaseModel):
-    title: str | None = None
-    description: str | None = None
-    status: str | None = None
-    priority: str | None = None
+    title: ProjectText | None = None
+    description: ProjectText | None = None
+    status: TaskStatus | None = None
+    priority: Priority | None = None
     assigned_to: int | None = None
+    due_date: date | None = None
 
 
 class TaskResponse(BaseModel):
@@ -79,11 +164,15 @@ class TaskResponse(BaseModel):
     priority: str
     project_id: int
     assigned_to: int | None
+    due_date: date | None
 
     model_config = ConfigDict(from_attributes=True)
 
 
-# Activity Log Schema
+# ==================================================
+# ACTIVITY LOG SCHEMA
+# ==================================================
+
 class ActivityLogResponse(BaseModel):
     id: int
     action: str
@@ -96,7 +185,10 @@ class ActivityLogResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-# Notification Schema
+# ==================================================
+# NOTIFICATION SCHEMA
+# ==================================================
+
 class NotificationResponse(BaseModel):
     id: int
     user_id: int
