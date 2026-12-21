@@ -23,7 +23,8 @@ DATABASE_URL = URL.create(
     password=DB_PASSWORD,
     host=os.getenv("DB_HOST", "localhost"),
     port=int(os.getenv("DB_PORT", "5432")),
-    database=os.getenv("DB_NAME", "teamup")
+    database=os.getenv("DB_NAME", "teamup"),
+    query={"sslmode": "require"}
 )
 
 # Create SQLAlchemy engine
