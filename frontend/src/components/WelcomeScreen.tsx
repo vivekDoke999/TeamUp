@@ -47,11 +47,11 @@ export default function WelcomeScreen() {
     if (token) {
       const preparationTimer = window.setTimeout(() => {
         if (mounted) setIsPreparing(true);
-      }, 3500);
+      }, 4500);
 
       async function prepareWorkspace() {
         const animationComplete = new Promise<void>((resolve) => {
-          window.setTimeout(resolve, 3500);
+          window.setTimeout(resolve, 4500);
         });
 
         const [ready] = await Promise.all([
@@ -92,11 +92,11 @@ export default function WelcomeScreen() {
 
     const exitTimer = window.setTimeout(() => {
       if (mounted) setExiting(true);
-    }, 3500);
+    }, 4500);
 
     redirectTimer = window.setTimeout(() => {
       router.replace("/login");
-    }, 4200);
+    }, 5200);
 
     return () => {
       mounted = false;

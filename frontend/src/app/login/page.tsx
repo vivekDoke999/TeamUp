@@ -140,7 +140,7 @@ function LoginForm() {
               Email or username
             </label>
 
-            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#E4E6E3] bg-white px-3.5 transition focus-within:border-[#8FA89B] focus-within:ring-1 focus-within:ring-[#8FA89B]/40 dark:border-[#2A2B2E] dark:bg-[#111214]">
+            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#E4E6E3] bg-white px-3.5 transition focus-within:border-[#8FA89B] dark:border-[#2A2B2E] dark:bg-[#111214]">
               <UserRound size={16} className="shrink-0 text-[#9297A1]" />
 
               <input
@@ -148,7 +148,7 @@ function LoginForm() {
                 type="text"
                 required
                 autoComplete="username"
-                placeholder="shadow@teamup.com"
+                placeholder="Enter email"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="h-full w-full bg-transparent text-sm outline-none placeholder:text-[#A0A4AC]"
