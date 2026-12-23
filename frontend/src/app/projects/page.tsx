@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -315,7 +316,7 @@ export default function ProjectsPage() {
 
   return (
     <main className="min-h-screen bg-[#fafafa] px-5 py-7 text-[#252932] sm:px-7">
-      <div className="mx-auto max-w-[1450px]">
+      <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-medium tracking-[0.04em] text-[#9297a1]">
@@ -339,7 +340,7 @@ export default function ProjectsPage() {
             className="flex h-9 items-center gap-2 rounded-md bg-[#252932] px-3.5 text-xs font-medium text-white transition hover:bg-[#3b414d]"
           >
             <Plus size={15} />
-            New project
+            Create project
           </button>
         </div>
 
@@ -552,8 +553,12 @@ export default function ProjectsPage() {
             })}
 
           {!loading && !pageError && filteredProjects.length === 0 && (
-            <div className="px-5 py-14 text-center">
-              <p className="text-sm font-medium text-[#343944]">
+            <div className="flex flex-col items-center px-5 py-14 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f1f2f3] text-[#9297a1]">
+                <FolderKanban size={19} strokeWidth={1.7} />
+              </div>
+
+              <p className="mt-3 text-sm font-medium text-[#343944]">
                 {projects.length === 0
                   ? "No projects yet"
                   : "No projects found"}

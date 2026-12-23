@@ -9,11 +9,35 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  LockKeyhole,
+  Lock,
   UserRound,
 } from "lucide-react";
+
 import { loginUser } from "@/lib/auth";
 import { waitForBackend } from "@/lib/backend";
+import ThemeToggle from "@/components/ThemeToggle";
+
+function TeamUpLogo() {
+  return (
+    <div className="flex items-center justify-center gap-2.5">
+      <svg
+        width="36"
+        height="36"
+        viewBox="0 0 36 36"
+        fill="none"
+        aria-label="TeamUp logo"
+      >
+        <path d="M5 25L12 18V29H5V25Z" fill="#8FA89B" />
+        <path d="M14 28L23 7H29L20 28H14Z" fill="currentColor" />
+        <path d="M22 28L29 14H34L27 28H22Z" fill="#8FA89B" />
+      </svg>
+
+      <span className="text-2xl font-bold tracking-tight">
+        TeamUp<span className="text-[#8FA89B]">.</span>
+      </span>
+    </div>
+  );
+}
 
 function LoginForm() {
   const router = useRouter();
@@ -41,7 +65,6 @@ function LoginForm() {
       setLoading(true);
       setConnectionStatus("Connecting to TeamUp server...");
 
-      // Wait for Render to finish waking up.
       const isBackendReady = await waitForBackend();
 
       if (!isBackendReady) {
@@ -53,7 +76,6 @@ function LoginForm() {
 
       setConnectionStatus("Server connected. Signing you in...");
 
-      // Send the login request once the backend is ready.
       await loginUser({
         username: username.trim(),
         password,
@@ -67,9 +89,7 @@ function LoginForm() {
         } else if (err.response?.status === 429) {
           setError("Too many login attempts. Please try again later.");
         } else if (!err.response) {
-          setError(
-            "Unable to connect to the server. Please check your connection and try again."
-          );
+          setError("Unable to connect. Please check your connection.");
         } else {
           setError(
             err.response.data?.detail || "Login failed. Please try again."
@@ -85,168 +105,144 @@ function LoginForm() {
   }
 
   return (
-    <main className="flex min-h-screen bg-white">
-      <section className="hidden w-[46%] flex-col justify-between bg-[#252932] p-12 text-white lg:flex">
-        <Link href="/" className="text-xl font-semibold tracking-tight">
-          TeamUp<span className="text-[#a5b8d5]">.</span>
-        </Link>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F7F7F5] px-4 py-8 text-[#1D211F] transition-colors dark:bg-[#111214] dark:text-white">
+      <ThemeToggle />
 
-        <div className="max-w-md">
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[2px] text-[#a5b8d5]">
-            Project collaboration
+      <section className="w-full max-w-[400px] rounded-2xl border border-[#E4E6E3] bg-white p-7 shadow-sm sm:max-w-[420px] sm:p-10 dark:border-[#2A2B2E] dark:bg-[#17181B] dark:shadow-none">
+        <TeamUpLogo />
+
+        <div className="mb-8 mt-10">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#8E9299]">
+            Welcome back
           </p>
 
-          <h1 className="text-4xl font-semibold leading-[1.2] tracking-tight">
-            Good work happens when teams work together.
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+            Sign in to your account
           </h1>
 
-          <p className="mt-6 text-sm leading-7 text-[#b9bdc7]">
-            Bring projects, tasks, and people together in one organized
-            workspace.
+          <p className="mt-2 text-sm text-[#6B7280] dark:text-[#8E9299]">
+            Enter your details to access your workspace.
           </p>
 
-          <div className="mt-12 border-l-2 border-[#7187a9] pl-4">
-            <p className="text-sm leading-6 text-[#d6d9df]">
-              A clearer way to plan work, keep track of progress, and
-              move projects forward.
+          {registered && (
+            <p className="mt-4 rounded-lg border border-[#8FA89B]/40 bg-[#8FA89B]/10 p-3 text-sm text-[#526B5D] dark:text-[#B5CDBF]">
+              Account created successfully. Please sign in.
             </p>
-          </div>
+          )}
         </div>
 
-        <p className="text-xs text-[#8f949f]">
-          © 2026 TeamUp. All rights reserved.
-        </p>
-      </section>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label
+              htmlFor="username"
+              className="mb-1.5 block text-xs font-medium"
+            >
+              Email or username
+            </label>
 
-      <section className="flex flex-1 items-center justify-center px-6 py-12">
-        <div className="w-full max-w-[390px]">
-          <div className="mb-10 lg:hidden">
-            <Link href="/" className="text-xl font-semibold text-[#252932]">
-              TeamUp<span className="text-[#526b91]">.</span>
-            </Link>
-          </div>
+            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#E4E6E3] bg-white px-3.5 transition focus-within:border-[#8FA89B] focus-within:ring-1 focus-within:ring-[#8FA89B]/40 dark:border-[#2A2B2E] dark:bg-[#111214]">
+              <UserRound size={16} className="shrink-0 text-[#9297A1]" />
 
-          <div className="mb-8">
-            <p className="mb-3 text-xs font-medium uppercase tracking-wider text-[#858b96]">
-              Welcome back
-            </p>
-
-            <h2 className="text-[29px] font-semibold tracking-tight text-[#252932]">
-              Sign in to your account
-            </h2>
-
-            <p className="mt-2 text-sm text-[#858b96]">
-              Enter your details to access your workspace.
-            </p>
-
-            {registered && (
-              <p className="mt-4 rounded-md bg-green-50 px-3 py-3 text-sm text-green-700">
-                Account created successfully. Please sign in.
-              </p>
-            )}
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label
-                htmlFor="username"
-                className="mb-2 block text-sm font-medium text-[#424854]"
-              >
-                Username
-              </label>
-
-              <div className="flex h-11 items-center gap-3 rounded-md border border-[#e2e4e8] px-3 focus-within:border-[#7187a9]">
-                <UserRound size={17} className="text-[#9297a1]" />
-
-                <input
-                  id="username"
-                  type="text"
-                  required
-                  autoComplete="username"
-                  placeholder="Enter your username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="h-full w-full bg-transparent text-sm outline-none placeholder:text-[#b0b4bc]"
-                />
-              </div>
+              <input
+                id="username"
+                type="text"
+                required
+                autoComplete="username"
+                placeholder="shadow@teamup.com"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="h-full w-full bg-transparent text-sm outline-none placeholder:text-[#A0A4AC]"
+              />
             </div>
+          </div>
 
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-medium text-[#424854]"
-              >
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="password" className="text-xs font-medium">
                 Password
               </label>
 
-              <div className="flex h-11 items-center gap-3 rounded-md border border-[#e2e4e8] px-3 focus-within:border-[#7187a9]">
-                <LockKeyhole size={17} className="text-[#9297a1]" />
-
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-full w-full bg-transparent text-sm outline-none placeholder:text-[#b0b4bc]"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="text-[#9297a1] hover:text-[#424854]"
-                >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
-              </div>
+              <Link
+                href="/forgot-password"
+                className="text-xs text-[#6B7280] hover:text-[#8FA89B] dark:text-[#8E9299]"
+              >
+                Forgot password?
+              </Link>
             </div>
 
-            {error && (
-              <p
-                role="alert"
-                className="rounded-md bg-[#fdf0ef] px-3 py-2 text-xs text-[#a33d35]"
+            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#E4E6E3] bg-white px-3.5 transition focus-within:border-[#8FA89B] focus-within:ring-1 focus-within:ring-[#8FA89B]/40 dark:border-[#2A2B2E] dark:bg-[#111214]">
+              <Lock size={16} className="shrink-0 text-[#9297A1]" />
+
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-full w-full bg-transparent text-sm outline-none placeholder:text-[#A0A4AC]"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="flex h-10 w-10 shrink-0 items-center justify-center text-[#9297A1] hover:text-current"
               >
-                {error}
-              </p>
-            )}
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
 
-            {connectionStatus && (
-              <p
-                className="text-center text-xs text-[#7187a9]"
-                role="status"
-              >
-                {connectionStatus}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#252932] text-sm font-medium text-white transition hover:bg-[#3b424e] disabled:cursor-not-allowed disabled:opacity-60"
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg border border-red-300/40 bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/30 dark:text-red-300"
             >
-              {loading ? "Connecting..." : "Sign in"}
-              {!loading && <ArrowRight size={16} />}
-            </button>
-          </form>
+              {error}
+            </p>
+          )}
 
-          <p className="mt-8 text-center text-sm text-[#858b96]">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/register"
-              className="font-medium text-[#526b91] hover:underline"
-            >
-              Create account
-            </Link>
-          </p>
+          {connectionStatus && (
+            <p role="status" className="text-center text-xs text-[#8FA89B]">
+              {connectionStatus}
+            </p>
+          )}
 
-          <p className="mt-12 text-center text-xs text-[#a0a4ac]">
-            By continuing, you agree to our Terms of Service and Privacy Policy.
-          </p>
-        </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#1D211F] text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-[#111214] dark:hover:bg-neutral-200"
+          >
+            {loading ? "Connecting..." : "Sign in"}
+            {!loading && <ArrowRight size={16} />}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-xs text-[#6B7280] dark:text-[#8E9299]">
+          Don't have an account?{" "}
+          <Link
+            href="/register"
+            className="font-semibold text-[#1D211F] underline underline-offset-4 dark:text-[#8FA89B] dark:no-underline"
+          >
+            Create account
+          </Link>
+        </p>
+
+        <p className="mt-6 text-center text-[11px] leading-5 text-[#6B7280]/80 dark:text-[#8E9299]/80">
+          By continuing, you agree to our Terms of Service and Privacy Policy.
+        </p>
       </section>
+
+      <footer className="mt-7 text-center">
+        <p className="text-xs font-medium text-[#6B7280] dark:text-[#8E9299]">
+          Plan together. Build together.
+        </p>
+        <p className="mt-1 text-[10px] tracking-[0.16em] text-[#92978E]">
+          A BETTER WAY TO MOVE WORK FORWARD
+        </p>
+      </footer>
     </main>
   );
 }
@@ -255,7 +251,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-white text-sm text-[#858b96]">
+        <main className="flex min-h-screen items-center justify-center bg-[#F7F7F5] text-sm text-[#6B7280] dark:bg-[#111214] dark:text-[#8E9299]">
           Loading...
         </main>
       }

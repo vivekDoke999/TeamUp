@@ -144,35 +144,42 @@ export default function TeamPage() {
           </p>
         </div>
 
-        <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <FolderKanban size={16} />
-              Projects
+        {/* Connected statistics bar */}
+        <div className="mb-7 overflow-hidden rounded-lg border border-[#e8e9ec] bg-white">
+          <div className="grid grid-cols-1 divide-y divide-[#e8e9ec] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">Projects</p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {projectTeams.length}
+                </p>
+              </div>
+              <FolderKanban size={18} className="shrink-0 text-[#9297a1]" />
             </div>
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {projectTeams.length}
-            </p>
-          </div>
 
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <CheckCircle2 size={16} />
-              Accepted memberships
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">
+                  Accepted memberships
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {acceptedCount}
+                </p>
+              </div>
+              <CheckCircle2 size={18} className="shrink-0 text-[#9297a1]" />
             </div>
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {acceptedCount}
-            </p>
-          </div>
 
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <Clock size={16} />
-              Pending invitations
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">
+                  Pending invitations
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {pendingCount}
+                </p>
+              </div>
+              <Clock size={18} className="shrink-0 text-[#9297a1]" />
             </div>
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {pendingCount}
-            </p>
           </div>
         </div>
 
@@ -187,13 +194,18 @@ export default function TeamPage() {
           </div>
         ) : projectTeams.length === 0 ? (
           <div className="rounded-lg border border-[#e8e9ec] bg-white px-6 py-14 text-center">
-            <Users size={30} className="mx-auto mb-3 text-[#a0a4ad]" />
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#f1f2f3]">
+              <Users size={21} className="text-[#9297a1]" />
+            </div>
+
             <h2 className="text-base font-semibold text-[#303540]">
               No projects found
             </h2>
+
             <p className="mt-2 text-sm text-[#9297a1]">
               Create a project to start building your team.
             </p>
+
             <Link
               href="/projects"
               className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#59677d] hover:text-[#20242c]"

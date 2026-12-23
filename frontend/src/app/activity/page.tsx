@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -163,20 +164,19 @@ export default function ActivityPage() {
 
   return (
     <div className="min-h-screen bg-[#fafafa] text-[#252932]">
-      <main className="mx-auto max-w-[1200px] px-6 py-9 lg:px-10">
+      <main className="mx-auto max-w-6xl px-6 py-9 lg:px-10">
         {/* HEADER */}
         <div className="border-b border-[#e8e9ec] pb-7">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#9297a1]">
-            <ActivityIcon size={14} />
-            ORGANIZATION
-          </div>
+          <p className="text-xs font-medium text-[#9297a1]">
+            ORGANIZATION / ACTIVITY
+          </p>
 
           <h1 className="mt-3 text-[27px] font-semibold tracking-[-0.8px]">
             Activity
           </h1>
 
           <p className="mt-2 text-sm text-[#858b96]">
-           Stay up to date with what&apos;s happening across your projects.
+            Stay up to date with what&apos;s happening across your projects.
           </p>
         </div>
 
@@ -230,15 +230,21 @@ export default function ActivityPage() {
             </div>
           ) : filteredActivities.length === 0 ? (
             <div className="rounded-lg border border-[#e8e9ec] bg-white px-5 py-16 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#f0f1f3] text-[#858b96]">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#f1f2f3]">
                 {search ? (
-                  <Search size={19} />
+                  <Search
+                    size={19}
+                    className="text-[#9297a1]"
+                  />
                 ) : (
-                  <ActivityIcon size={19} />
+                  <ActivityIcon
+                    size={19}
+                    className="text-[#9297a1]"
+                  />
                 )}
               </div>
 
-              <h3 className="mt-4 text-sm font-semibold">
+              <h3 className="text-sm font-semibold">
                 {search ? "No matching activity" : "No activity yet"}
               </h3>
 

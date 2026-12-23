@@ -1,11 +1,43 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { registerUser } from "@/lib/auth";
 import axios from "axios";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  UserRound,
+} from "lucide-react";
+
+import { registerUser } from "@/lib/auth";
+import ThemeToggle from "@/components/ThemeToggle";
+
+function TeamUpLogo() {
+  return (
+    <div className="flex items-center justify-center gap-2.5">
+      <svg
+        width="36"
+        height="36"
+        viewBox="0 0 36 36"
+        fill="none"
+        aria-label="TeamUp logo"
+      >
+        <path d="M5 25L12 18V29H5V25Z" fill="#8FA89B" />
+        <path d="M14 28L23 7H29L20 28H14Z" fill="currentColor" />
+        <path d="M22 28L29 14H34L27 28H22Z" fill="#8FA89B" />
+      </svg>
+
+      <span className="text-2xl font-bold tracking-tight">
+        TeamUp<span className="text-[#8FA89B]">.</span>
+      </span>
+    </div>
+  );
+}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -14,10 +46,12 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
 
@@ -63,116 +97,196 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="min-h-screen grid md:grid-cols-2 bg-white">
-      <section className="hidden md:flex flex-col justify-between bg-[#252932] p-12 text-white">
-        <h1 className="text-2xl font-semibold">TeamUp</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F7F7F5] px-4 py-10 text-[#1D211F] transition-colors dark:bg-[#111214] dark:text-white">
+      <ThemeToggle />
 
-        <div className="max-w-md">
-          <p className="text-4xl font-semibold leading-tight">
-            Good work happens when teams work together.
+      <section className="w-full max-w-[420px] rounded-2xl border border-[#E4E6E3] bg-white p-7 shadow-sm sm:p-10 dark:border-[#2A2B2E] dark:bg-[#17181B] dark:shadow-none">
+        <TeamUpLogo />
+
+        <div className="mb-7 mt-9">
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#8E9299]">
+            Get started
           </p>
-          <p className="mt-5 text-sm text-gray-400">
-            Create your workspace and bring your projects into one place.
+
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+            Create your account
+          </h1>
+
+          <p className="mt-2 text-sm text-[#6B7280] dark:text-[#8E9299]">
+            Create your account and bring your team together.
           </p>
         </div>
 
-        <p className="text-xs text-gray-500">
-          TeamUp · Project management
-        </p>
-      </section>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="username"
+              className="mb-1.5 block text-xs font-medium"
+            >
+              Username
+            </label>
 
-      <section className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-md">
-          <h2 className="text-3xl font-semibold text-[#252932]">
-            Create your account
-          </h2>
-          <p className="mt-2 text-sm text-gray-500">
-            Get started with your TeamUp workspace.
-          </p>
+            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#E4E6E3] bg-white px-3.5 transition focus-within:border-[#8FA89B] focus-within:ring-1 focus-within:ring-[#8FA89B]/40 dark:border-[#2A2B2E] dark:bg-[#111214]">
+              <UserRound size={16} className="shrink-0 text-[#9297A1]" />
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Username
-              </label>
               <input
+                id="username"
+                type="text"
                 required
                 minLength={3}
                 maxLength={30}
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Choose a username"
-                className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#526b91]"
+                className="h-full w-full bg-transparent text-sm outline-none placeholder:text-[#A0A4AC]"
               />
             </div>
+          </div>
 
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Email address
-              </label>
+          <div>
+            <label
+              htmlFor="email"
+              className="mb-1.5 block text-xs font-medium"
+            >
+              Email address
+            </label>
+
+            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#E4E6E3] bg-white px-3.5 transition focus-within:border-[#8FA89B] focus-within:ring-1 focus-within:ring-[#8FA89B]/40 dark:border-[#2A2B2E] dark:bg-[#111214]">
+              <Mail size={16} className="shrink-0 text-[#9297A1]" />
+
               <input
-                required
+                id="email"
                 type="email"
+                required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#526b91]"
+                className="h-full w-full bg-transparent text-sm outline-none placeholder:text-[#A0A4AC]"
               />
             </div>
+          </div>
 
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Password
-              </label>
+          <div>
+            <label
+              htmlFor="password"
+              className="mb-1.5 block text-xs font-medium"
+            >
+              Password
+            </label>
+
+            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#E4E6E3] bg-white px-3.5 transition focus-within:border-[#8FA89B] focus-within:ring-1 focus-within:ring-[#8FA89B]/40 dark:border-[#2A2B2E] dark:bg-[#111214]">
+              <Lock size={16} className="shrink-0 text-[#9297A1]" />
+
               <input
+                id="password"
+                type={showPassword ? "text" : "password"}
                 required
-                type="password"
                 minLength={8}
                 maxLength={128}
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#526b91]"
+                className="h-full w-full bg-transparent text-sm outline-none placeholder:text-[#A0A4AC]"
               />
-            </div>
 
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Confirm password
-              </label>
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="flex h-10 w-10 shrink-0 items-center justify-center text-[#9297A1] hover:text-current"
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="confirmPassword"
+              className="mb-1.5 block text-xs font-medium"
+            >
+              Confirm password
+            </label>
+
+            <div className="flex h-12 items-center gap-3 rounded-lg border border-[#E4E6E3] bg-white px-3.5 transition focus-within:border-[#8FA89B] focus-within:ring-1 focus-within:ring-[#8FA89B]/40 dark:border-[#2A2B2E] dark:bg-[#111214]">
+              <Lock size={16} className="shrink-0 text-[#9297A1]" />
+
               <input
+                id="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
                 required
-                type="password"
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Enter password again"
-                className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#526b91]"
+                className="h-full w-full bg-transparent text-sm outline-none placeholder:text-[#A0A4AC]"
               />
+
+              <button
+                type="button"
+                onClick={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }
+                aria-label={
+                  showConfirmPassword ? "Hide password" : "Show password"
+                }
+                className="flex h-10 w-10 shrink-0 items-center justify-center text-[#9297A1] hover:text-current"
+              >
+                {showConfirmPassword ? (
+                  <EyeOff size={17} />
+                ) : (
+                  <Eye size={17} />
+                )}
+              </button>
             </div>
+          </div>
 
-            {error && (
-              <p className="rounded-md bg-red-50 p-3 text-sm text-red-600">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-md bg-[#252932] py-3 text-sm font-medium text-white hover:bg-[#343a46] disabled:opacity-60"
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg border border-red-300/40 bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/30 dark:text-red-300"
             >
-              {loading ? "Creating account..." : "Create account"}
-            </button>
-          </form>
+              {error}
+            </p>
+          )}
 
-          <p className="mt-6 text-center text-sm text-gray-500">
-            Already have an account?{" "}
-            <Link href="/login" className="font-medium text-[#526b91]">
-              Sign in
-            </Link>
-          </p>
-        </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#1D211F] text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-[#111214] dark:hover:bg-neutral-200"
+          >
+            {loading ? "Creating account..." : "Create account"}
+            {!loading && <ArrowRight size={16} />}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-xs text-[#6B7280] dark:text-[#8E9299]">
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            className="font-semibold text-[#1D211F] underline underline-offset-4 dark:text-[#8FA89B] dark:no-underline"
+          >
+            Sign in
+          </Link>
+        </p>
+
+        <p className="mt-6 text-center text-[11px] leading-5 text-[#6B7280]/80 dark:text-[#8E9299]/80">
+          By creating an account, you agree to our Terms of Service and
+          Privacy Policy.
+        </p>
       </section>
+
+      <footer className="mt-7 text-center">
+        <p className="text-xs font-medium text-[#6B7280] dark:text-[#8E9299]">
+          Plan together. Build together.
+        </p>
+        <p className="mt-1 text-[10px] tracking-[0.16em] text-[#92978E]">
+          A BETTER WAY TO MOVE WORK FORWARD
+        </p>
+      </footer>
     </main>
   );
 }

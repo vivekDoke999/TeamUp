@@ -11,7 +11,6 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
-  Sparkles,
   MoreHorizontal,
   Users,
   Check,
@@ -65,6 +64,12 @@ interface DashboardActivity extends Activity {
   project_name: string;
 }
 
+interface CurrentUser {
+  username?: string;
+  full_name?: string;
+  name?: string;
+}
+
 type PriorityFilter = "all" | "high" | "medium" | "low";
 
 export default function DashboardPage() {
@@ -92,8 +97,10 @@ export default function DashboardPage() {
 
   const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
 
-  // Stable reference time for activity timestamps
-
+  // Personalized greeting
+  const [displayName, setDisplayName] = useState("there");
+  const [timeGreeting, setTimeGreeting] = useState("Hello");
+  const [todayDate, setTodayDate] = useState("");
 
   // Task creation form
   const [showTaskForm, setShowTaskForm] = useState(false);
@@ -113,8 +120,60 @@ export default function DashboardPage() {
   const [priorityFilter, setPriorityFilter] =
     useState<PriorityFilter>("all");
 
-  // Set the reference time after mounting
+  // Load personalized greeting
+  useEffect(() => {
+    let cancelled = false;
 
+    async function loadGreeting() {
+      const now = new Date();
+      const hour = now.getHours();
+
+      if (hour >= 5 && hour < 12) {
+        setTimeGreeting("Good morning");
+      } else if (hour >= 12 && hour < 17) {
+        setTimeGreeting("Good afternoon");
+      } else if (hour >= 17 && hour < 21) {
+        setTimeGreeting("Good evening");
+      } else {
+        setTimeGreeting("Hey");
+      }
+
+      setTodayDate(
+        now.toLocaleDateString("en-IN", {
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+        })
+      );
+
+      try {
+        const response = await api.get<CurrentUser>("/users/me");
+
+        if (cancelled) return;
+
+        const user = response.data;
+
+        const name =
+          user.full_name?.trim() ||
+          user.name?.trim() ||
+          user.username?.trim();
+
+        if (name) {
+          setDisplayName(
+            name.charAt(0).toUpperCase() + name.slice(1)
+          );
+        }
+      } catch (error) {
+        console.error("Unable to load greeting profile:", error);
+      }
+    }
+
+    loadGreeting();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -292,7 +351,7 @@ export default function DashboardPage() {
             );
 
           setActivities(sortedActivities.slice(0, 5));
-setActivityReferenceTime(Date.now());
+          setActivityReferenceTime(Date.now());
         }
       } catch (error) {
         console.error("Activity loading failed:", error);
@@ -497,6 +556,22 @@ setActivityReferenceTime(Date.now());
       .slice(0, 5);
   }, [tasks]);
 
+  // Count incomplete tasks due today
+  const tasksDueToday = useMemo(() => {
+    const today = new Date();
+    const todayKey = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    return tasks.filter(
+      (task) =>
+        task.due_date === todayKey &&
+        task.status.toLowerCase() !== "completed"
+    ).length;
+  }, [tasks]);
+
   // Workspace search
   const searchResults = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -542,39 +617,39 @@ setActivityReferenceTime(Date.now());
     return project?.project_name || `Project #${projectId}`;
   }
 
-  // Format activity timestamps using a stable reference time
+  // Format activity timestamps
   function formatActivityTime(dateString: string, now: number) {
-  const date = new Date(dateString);
+    const date = new Date(dateString);
 
-  if (Number.isNaN(date.getTime()) || now === 0) {
-    return "Recently";
+    if (Number.isNaN(date.getTime()) || now === 0) {
+      return "Recently";
+    }
+
+    const seconds = Math.max(
+      0,
+      Math.floor((now - date.getTime()) / 1000)
+    );
+
+    if (seconds < 60) return "Just now";
+
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days}d ago`;
+
+    return date.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year:
+        date.getFullYear() !== new Date(now).getFullYear()
+          ? "numeric"
+          : undefined,
+    });
   }
-
-  const seconds = Math.max(
-    0,
-    Math.floor((now - date.getTime()) / 1000)
-  );
-
-  if (seconds < 60) return "Just now";
-
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-
-  return date.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year:
-      date.getFullYear() !== new Date(now).getFullYear()
-        ? "numeric"
-        : undefined,
-  });
-}
 
   function openProject(projectId: number) {
     setShowSearch(false);
@@ -629,13 +704,20 @@ setActivityReferenceTime(Date.now());
       </header>
 
       <main className="mx-auto max-w-[1450px] px-5 py-8 lg:px-9 lg:py-10">
-        {/* Intro */}
-        <section className="mb-9">
-          <h1 className="text-[25px] font-semibold tracking-[-0.7px]">
-            Workspace overview
+        {/* Personalized greeting */}
+        <section className="mb-8 animate-[greetingEnter_650ms_ease-out_both]">
+          <h1 className="text-[30px] font-semibold tracking-[-1px] text-[#252932] sm:text-[34px]">
+            {timeGreeting}, {displayName}
           </h1>
-          <p className="mt-1 text-sm text-[#858b96]">
-            Here&apos;s where things stand across your team.
+
+          <p className="mt-2 text-sm text-[#858b96]">
+            {todayDate || "Your workspace"}
+            <span className="mx-2 text-[#d1d5db]">·</span>
+            {loadingTasks
+              ? "Checking today's schedule..."
+              : `${tasksDueToday} ${
+                  tasksDueToday === 1 ? "task" : "tasks"
+                } due today`}
           </p>
         </section>
 
@@ -840,8 +922,33 @@ setActivityReferenceTime(Date.now());
                   !taskError &&
                   !projectError &&
                   todoTasks.length === 0 && (
-                    <div className="px-4 py-8 text-center text-xs text-[#858b96]">
-                      No pending tasks.
+                    <div className="px-4 py-6 text-center">
+                      <p className="text-sm font-medium text-[#343944]">
+                        All caught up
+                      </p>
+
+                      <p className="mt-1 text-xs text-[#9297a1]">
+                        {projects.length > 0
+                          ? "Create a task to keep your projects moving."
+                          : "Create your first project before adding tasks."}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (projects.length > 0) {
+                            setShowTaskForm(true);
+                          } else {
+                            router.push("/projects");
+                          }
+                        }}
+                        className="mt-3 inline-flex items-center gap-2 rounded-md border border-[#dfe1e5] bg-white px-4 py-2 text-xs font-medium text-[#343944] transition hover:bg-[#f7f7f8]"
+                      >
+                        <Plus size={14} />
+                        {projects.length > 0
+                          ? "Create a task"
+                          : "Create project"}
+                      </button>
                     </div>
                   )}
 
@@ -912,17 +1019,22 @@ setActivityReferenceTime(Date.now());
                     </div>
                   ))}
 
-                <button
-                  type="button"
-                  onClick={() => setShowTaskForm((previous) => !previous)}
-                  className="flex w-full items-center gap-2 border-t border-[#eceef0] px-4 py-3 text-xs text-[#858b96] hover:bg-[#fafafa]"
-                >
-                  <Plus size={14} />
-                  {showTaskForm ? "Close form" : "Add a task"}
-                </button>
+                {/* Show Add a task only when projects exist */}
+                {!loadingProjects &&
+                  !projectError &&
+                  projects.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowTaskForm((previous) => !previous)}
+                      className="flex w-full items-center gap-2 border-t border-[#eceef0] px-4 py-3 text-xs text-[#858b96] hover:bg-[#fafafa]"
+                    >
+                      <Plus size={14} />
+                      {showTaskForm ? "Close form" : "Add a task"}
+                    </button>
+                  )}
 
                 {/* Task creation form */}
-                {showTaskForm && (
+                {showTaskForm && projects.length > 0 && (
                   <form
                     onSubmit={handleCreateTask}
                     className="space-y-3 border-t border-[#eceef0] bg-[#fcfcfc] p-4"
@@ -1046,13 +1158,23 @@ setActivityReferenceTime(Date.now());
                 {!loadingProjects &&
                   !projectError &&
                   projects.length === 0 && (
-                    <div className="px-4 py-10 text-center">
+                    <div className="px-4 py-7 text-center">
                       <p className="text-sm font-medium text-[#343944]">
                         No projects yet
                       </p>
+
                       <p className="mt-1 text-xs text-[#9297a1]">
                         Create your first project to get started.
                       </p>
+
+                      <button
+                        type="button"
+                        onClick={() => router.push("/projects")}
+                        className="mt-3 inline-flex items-center gap-2 rounded-md bg-[#252932] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#3b414d]"
+                      >
+                        <Plus size={14} />
+                        Create project
+                      </button>
                     </div>
                   )}
 
@@ -1088,7 +1210,7 @@ setActivityReferenceTime(Date.now());
                   className="flex w-full items-center gap-2 border-t border-[#eceef0] px-4 py-3 text-xs text-[#858b96] hover:bg-[#fafafa]"
                 >
                   <Plus size={14} />
-                  New project
+                  Create project
                 </button>
               </div>
             </section>
@@ -1114,7 +1236,7 @@ setActivityReferenceTime(Date.now());
                   Unable to load upcoming tasks.
                 </p>
               ) : upcomingTasks.length === 0 ? (
-                <div className="border-l-2 border-[#dce4f3] pl-4">
+                <div>
                   <p className="text-xs text-[#858b96]">
                     No upcoming dates scheduled.
                   </p>
@@ -1204,7 +1326,7 @@ setActivityReferenceTime(Date.now());
                         <p className="mt-1 text-[10px] text-[#a0a5ae]">
                           {formatActivityTime(
                             activity.created_at,
-                             activityReferenceTime
+                            activityReferenceTime
                           )}
                         </p>
                       </div>
@@ -1212,21 +1334,6 @@ setActivityReferenceTime(Date.now());
                   ))}
                 </div>
               )}
-            </section>
-
-            {/* Workspace note */}
-            <section className="border-t border-[#e8e9ec] pt-5">
-              <div className="flex items-center gap-2 text-[#737b86]">
-                <Sparkles size={14} />
-                <span className="text-xs font-semibold">
-                  Workspace note
-                </span>
-              </div>
-
-              <p className="mt-2 text-xs leading-6 text-[#9297a1]">
-                Keep project decisions and task updates together. Your team
-                can find the context without searching through messages.
-              </p>
             </section>
           </aside>
         </div>

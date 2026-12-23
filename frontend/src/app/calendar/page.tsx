@@ -253,7 +253,7 @@ export default function CalendarPage() {
         {/* Header */}
         <div className="mb-8">
           <p className="mb-2 text-xs font-medium uppercase tracking-wider text-[#9297a1]">
-            Workspace / Calendar
+            Organization / Calendar
           </p>
 
           <h1 className="text-2xl font-semibold tracking-tight text-[#20242c]">
@@ -265,39 +265,44 @@ export default function CalendarPage() {
           </p>
         </div>
 
-        {/* Summary */}
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <CalendarDays size={16} />
-              Scheduled tasks
+        {/* Connected summary statistics */}
+        <div className="mb-6 overflow-hidden rounded-lg border border-[#e8e9ec] bg-white">
+          <div className="grid grid-cols-1 divide-y divide-[#e8e9ec] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">
+                  Scheduled tasks
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {tasksWithDueDates.length}
+                </p>
+              </div>
+              <CalendarDays size={18} className="shrink-0 text-[#9297a1]" />
             </div>
 
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {tasksWithDueDates.length}
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <AlertCircle size={16} />
-              Overdue tasks
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">
+                  Overdue tasks
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {overdueCount}
+                </p>
+              </div>
+              <AlertCircle size={18} className="shrink-0 text-[#9297a1]" />
             </div>
 
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {overdueCount}
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <Clock size={16} />
-              No due date
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">
+                  No due date
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {tasksWithoutDueDates.length}
+                </p>
+              </div>
+              <Clock size={18} className="shrink-0 text-[#9297a1]" />
             </div>
-
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {tasksWithoutDueDates.length}
-            </p>
           </div>
         </div>
 
@@ -472,10 +477,12 @@ export default function CalendarPage() {
 
               {selectedTasks.length === 0 ? (
                 <div className="rounded-lg border border-[#e8e9ec] bg-white px-6 py-10 text-center">
-                  <CalendarDays
-                    size={26}
-                    className="mx-auto mb-3 text-[#a0a4ad]"
-                  />
+                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#f1f2f3]">
+                    <CalendarDays
+                      size={21}
+                      className="text-[#9297a1]"
+                    />
+                  </div>
 
                   <p className="text-sm font-medium text-[#454c58]">
                     No tasks scheduled

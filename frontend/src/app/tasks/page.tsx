@@ -137,6 +137,10 @@ export default function MyTasksPage() {
     (task) => task.status.toLowerCase() === "completed"
   ).length;
 
+  const inProgressCount = tasks.filter((task) =>
+    ["in progress", "in_progress"].includes(task.status.toLowerCase())
+  ).length;
+
   return (
     <main className="min-h-screen bg-[#f8f9fb] px-6 py-8 md:px-10">
       <div className="mx-auto max-w-6xl">
@@ -154,37 +158,40 @@ export default function MyTasksPage() {
           </p>
         </div>
 
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <CheckSquare size={16} />
-              Total assigned tasks
+        {/* Connected statistics bar */}
+        <div className="mb-6 overflow-hidden rounded-lg border border-[#e8e9ec] bg-white">
+          <div className="grid grid-cols-1 divide-y divide-[#e8e9ec] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">
+                  Total assigned tasks
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {tasks.length}
+                </p>
+              </div>
+              <CheckSquare size={18} className="shrink-0 text-[#9297a1]" />
             </div>
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {tasks.length}
-            </p>
-          </div>
 
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <Clock size={16} />
-              In progress
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">In progress</p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {inProgressCount}
+                </p>
+              </div>
+              <Clock size={18} className="shrink-0 text-[#9297a1]" />
             </div>
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {tasks.filter((task) =>
-                ["in progress", "in_progress"].includes(task.status.toLowerCase())
-              ).length}
-            </p>
-          </div>
 
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <Circle size={16} />
-              Completed
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">Completed</p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {completedCount}
+                </p>
+              </div>
+              <Circle size={18} className="shrink-0 text-[#9297a1]" />
             </div>
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {completedCount}
-            </p>
           </div>
         </div>
 
@@ -202,7 +209,8 @@ export default function MyTasksPage() {
             />
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          {/* Segmented filter tabs */}
+          <div className="inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg bg-[#eef0f2] p-1">
             {filters.map((item) => (
               <button
                 key={item}
@@ -210,8 +218,8 @@ export default function MyTasksPage() {
                 onClick={() => setFilter(item)}
                 className={`rounded-md px-3 py-2 text-xs font-medium transition ${
                   filter === item
-                    ? "bg-[#252a34] text-white"
-                    : "border border-[#e4e6ea] bg-white text-[#707784] hover:bg-[#f0f1f3]"
+                    ? "bg-white text-[#252a34] shadow-sm"
+                    : "text-[#707784] hover:text-[#303540]"
                 }`}
               >
                 {item === "All" ? "All" : getStatusLabel(item)}
@@ -231,15 +239,19 @@ export default function MyTasksPage() {
           </div>
         ) : filteredTasks.length === 0 ? (
           <div className="rounded-lg border border-[#e8e9ec] bg-white px-6 py-14 text-center">
-            <CheckSquare
-              size={30}
-              className="mx-auto mb-3 text-[#a0a4ad]"
-            />
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#f1f2f3]">
+              <CheckSquare
+                size={21}
+                className="text-[#9297a1]"
+              />
+            </div>
+
             <h2 className="text-base font-semibold text-[#303540]">
               {tasks.length === 0
                 ? "No tasks assigned to you"
                 : "No matching tasks"}
             </h2>
+
             <p className="mx-auto mt-2 max-w-sm text-sm text-[#9297a1]">
               {tasks.length === 0
                 ? "Tasks will appear here when a project member assigns them to your account."

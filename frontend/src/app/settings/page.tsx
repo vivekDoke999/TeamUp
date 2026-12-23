@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -37,6 +38,15 @@ export default function SettingsPage() {
   const [profileError, setProfileError] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordError, setPasswordError] = useState("");
+
+  const profileChanged =
+    !!profile &&
+    (username !== profile.username || email !== profile.email);
+
+  const passwordChanged =
+    currentPassword.length > 0 &&
+    newPassword.length > 0 &&
+    confirmPassword.length > 0;
 
   useEffect(() => {
     let cancelled = false;
@@ -153,6 +163,9 @@ export default function SettingsPage() {
 
   const labelClass = "text-sm font-medium text-[#454b55]";
 
+  const buttonClass =
+    "inline-flex items-center gap-2 rounded-lg bg-[#20242c] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#363c46] disabled:cursor-not-allowed disabled:bg-[#e9eaec] disabled:text-[#9297a1] disabled:opacity-100";
+
   if (loading) {
     return (
       <main className="min-h-screen bg-[#f8f9fb] px-6 py-10 md:px-10">
@@ -169,7 +182,7 @@ export default function SettingsPage() {
       <div className="mx-auto max-w-4xl">
         <div className="mb-8">
           <p className="mb-2 text-xs font-medium uppercase tracking-wider text-[#9297a1]">
-            Workspace / Preferences
+            SETTINGS
           </p>
 
           <h1 className="text-2xl font-semibold tracking-tight text-[#20242c]">
@@ -246,8 +259,10 @@ export default function SettingsPage() {
             <div className="flex justify-end border-t border-[#f0f0f2] pt-5">
               <button
                 type="submit"
-                disabled={savingProfile || !profile}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#20242c] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#363c46] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={
+                  savingProfile || !profile || !profileChanged
+                }
+                className={buttonClass}
               >
                 {savingProfile ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -258,12 +273,6 @@ export default function SettingsPage() {
               </button>
             </div>
           </form>
-
-          {profile && (
-            <p className="mt-3 text-xs text-[#9297a1]">
-              Account ID: {profile.id}
-            </p>
-          )}
         </section>
 
         {/* Password settings */}
@@ -352,8 +361,8 @@ export default function SettingsPage() {
             <div className="flex justify-end border-t border-[#f0f0f2] pt-5">
               <button
                 type="submit"
-                disabled={savingPassword}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#20242c] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#363c46] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={savingPassword || !passwordChanged}
+                className={buttonClass}
               >
                 {savingPassword ? (
                   <Loader2 size={16} className="animate-spin" />

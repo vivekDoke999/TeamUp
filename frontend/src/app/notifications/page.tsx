@@ -9,7 +9,7 @@ import {
   Check,
   Trash2,
   FolderKanban,
-  Inbox,
+  Inbox as InboxIcon,
   AlertCircle,
 } from "lucide-react";
 
@@ -129,7 +129,7 @@ export default function NotificationsPage() {
           </p>
 
           <h1 className="text-2xl font-semibold tracking-tight text-[#20242c]">
-            Notifications
+            Inbox
           </h1>
 
           <p className="mt-2 text-sm text-[#777e89]">
@@ -137,52 +137,62 @@ export default function NotificationsPage() {
           </p>
         </div>
 
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <Bell size={16} />
-              Total notifications
+        {/* Connected statistics bar */}
+        <div className="mb-6 overflow-hidden rounded-lg border border-[#e8e9ec] bg-white">
+          <div className="grid grid-cols-1 divide-y divide-[#e8e9ec] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">
+                  Total notifications
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {notifications.length}
+                </p>
+              </div>
+              <Bell size={18} className="shrink-0 text-[#9297a1]" />
             </div>
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {notifications.length}
-            </p>
-          </div>
 
-          <div className="rounded-lg border border-[#e8e9ec] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#777e89]">
-              <Inbox size={16} />
-              Unread notifications
+            <div className="flex items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-sm text-[#777e89]">
+                  Unread notifications
+                </p>
+                <p className="mt-2 text-2xl font-semibold text-[#20242c]">
+                  {unreadCount}
+                </p>
+              </div>
+              <InboxIcon size={18} className="shrink-0 text-[#9297a1]" />
             </div>
-            <p className="mt-3 text-2xl font-semibold text-[#20242c]">
-              {unreadCount}
-            </p>
           </div>
         </div>
 
-        <div className="mb-5 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setFilter("all")}
-            className={`rounded-md px-4 py-2 text-xs font-medium ${
-              filter === "all"
-                ? "bg-[#252a34] text-white"
-                : "border border-[#e4e6ea] bg-white text-[#707784]"
-            }`}
-          >
-            All
-          </button>
+        {/* Segmented filter tabs */}
+        <div className="mb-5">
+          <div className="inline-flex items-center gap-1 rounded-lg bg-[#eef0f2] p-1">
+            <button
+              type="button"
+              onClick={() => setFilter("all")}
+              className={`rounded-md px-4 py-2 text-xs font-medium transition ${
+                filter === "all"
+                  ? "bg-white text-[#252a34] shadow-sm"
+                  : "text-[#707784] hover:text-[#303540]"
+              }`}
+            >
+              All
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setFilter("unread")}
-            className={`rounded-md px-4 py-2 text-xs font-medium ${
-              filter === "unread"
-                ? "bg-[#252a34] text-white"
-                : "border border-[#e4e6ea] bg-white text-[#707784]"
-            }`}
-          >
-            Unread ({unreadCount})
-          </button>
+            <button
+              type="button"
+              onClick={() => setFilter("unread")}
+              className={`rounded-md px-4 py-2 text-xs font-medium transition ${
+                filter === "unread"
+                  ? "bg-white text-[#252a34] shadow-sm"
+                  : "text-[#707784] hover:text-[#303540]"
+              }`}
+            >
+              Unread ({unreadCount})
+            </button>
+          </div>
         </div>
 
         {pageError && (
@@ -198,7 +208,9 @@ export default function NotificationsPage() {
           </div>
         ) : filteredNotifications.length === 0 ? (
           <div className="rounded-lg border border-[#e8e9ec] bg-white px-6 py-14 text-center">
-            <Inbox size={30} className="mx-auto mb-3 text-[#a0a4ad]" />
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#f1f2f3]">
+              <InboxIcon size={21} className="text-[#9297a1]" />
+            </div>
 
             <h2 className="text-base font-semibold text-[#303540]">
               {filter === "unread"
