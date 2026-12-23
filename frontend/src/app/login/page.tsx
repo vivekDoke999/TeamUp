@@ -13,6 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { loginUser } from "@/lib/auth";
+import { waitForBackend } from "@/lib/backend";
 
 function LoginForm() {
   const router = useRouter();
@@ -25,6 +26,7 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState("");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,7 +39,21 @@ function LoginForm() {
 
     try {
       setLoading(true);
+      setConnectionStatus("Connecting to TeamUp server...");
 
+      // Wait for Render to finish waking up.
+      const isBackendReady = await waitForBackend();
+
+      if (!isBackendReady) {
+        setError(
+          "The server is taking longer than expected to start. Please try again."
+        );
+        return;
+      }
+
+      setConnectionStatus("Server connected. Signing you in...");
+
+      // Send the login request once the backend is ready.
       await loginUser({
         username: username.trim(),
         password,
@@ -51,7 +67,9 @@ function LoginForm() {
         } else if (err.response?.status === 429) {
           setError("Too many login attempts. Please try again later.");
         } else if (!err.response) {
-          setError("Cannot connect to the server. Check your backend.");
+          setError(
+            "Unable to connect to the server. Please check your connection and try again."
+          );
         } else {
           setError(
             err.response.data?.detail || "Login failed. Please try again."
@@ -62,6 +80,7 @@ function LoginForm() {
       }
     } finally {
       setLoading(false);
+      setConnectionStatus("");
     }
   }
 
@@ -194,12 +213,21 @@ function LoginForm() {
               </p>
             )}
 
+            {connectionStatus && (
+              <p
+                className="text-center text-xs text-[#7187a9]"
+                role="status"
+              >
+                {connectionStatus}
+              </p>
+            )}
+
             <button
               type="submit"
               disabled={loading}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#252932] text-sm font-medium text-white transition hover:bg-[#3b424e] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? "Connecting..." : "Sign in"}
               {!loading && <ArrowRight size={16} />}
             </button>
           </form>
