@@ -1,21 +1,31 @@
 # TeamUp
 
-**A Project and Task Management Backend built with FastAPI and PostgreSQL.**
+**A Full-Stack Project and Task Management Platform**
 
-TeamUp is a backend application designed to help users organize projects, manage tasks, and collaborate through project memberships and role-based access control.
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://team-up-navy.vercel.app)
 
-The project focuses on building a structured, secure, and maintainable REST API using modern Python backend technologies.
+TeamUp is a project and task management platform designed to help teams organize projects, manage tasks, collaborate with members, and track their progress in one place.
+
+The project focuses on building a secure, maintainable, and responsive application with workspace-based collaboration and role-based access control.
+
+## 🚀 Live Demo
+
+**Try TeamUp:** https://team-up-navy.vercel.app
+
+**GitHub Repository:** https://github.com/vivekDoke999/TeamUp
 
 ## Features
 
-- **User Authentication:** JWT-based authentication.
-- **Password Security:** Secure password hashing.
+- **User Authentication:** JWT-based user authentication.
+- **Workspace Management:** Organize collaboration within workspaces.
 - **Project Management:** Create and manage projects.
-- **Task Management:** Create and manage tasks within projects.
-- **Project Membership:** Add users to projects.
-- **Role-Based Access Control:** Manage project member permissions and roles.
+- **Task Management:** Create, assign, update, and track tasks.
+- **Role-Based Access Control:** Manage member permissions.
+- **Team Invitations:** Invite users to collaborate on projects.
 - **Activity Logging:** Track project-related activities.
-- **Database Migrations:** Manage database schema changes using Alembic.
+- **Notifications:** Stay updated on notifications and invitations.
+- **Dashboard:** View project and task information in one place.
+- **Responsive UI:** Interface designed for desktop and mobile screens.
 
 ## Tech Stack
 
@@ -24,24 +34,35 @@ The project focuses on building a structured, secure, and maintainable REST API 
 | Python | Backend programming |
 | FastAPI | REST API development |
 | PostgreSQL | Relational database |
-| SQLAlchemy | Object-relational mapping (ORM) |
+| SQLAlchemy | Object-relational mapping |
 | Alembic | Database migrations |
 | Pydantic | Data validation |
 | JWT | Authentication |
+| Next.js | Frontend framework |
+| React | User interface |
+| TypeScript | Type-safe frontend development |
+| Tailwind CSS | UI styling |
+| Axios | API communication |
 | Git & GitHub | Version control |
 
 ## Project Structure
 
 ```text
 TeamUp/
+├── frontend/
+│   ├── src/
+│   │   ├── app/
+│   │   ├── components/
+│   │   └── lib/
+│   ├── package.json
+│   └── ...
 ├── migrations/
 │   └── versions/
 ├── routers/
 │   ├── projects.py
 │   ├── tasks.py
 │   └── users.py
-├── .gitignore
-├── alembic.ini
+├── tests/
 ├── crud.py
 ├── database.py
 ├── main.py
@@ -52,7 +73,14 @@ TeamUp/
 └── security.py
 ```
 
-## Installation and Setup
+## Local Development Setup
+
+### Prerequisites
+
+- Python
+- Node.js and npm
+- PostgreSQL
+- Git
 
 ### 1. Clone the Repository
 
@@ -61,60 +89,77 @@ git clone https://github.com/vivekDoke999/TeamUp.git
 cd TeamUp
 ```
 
-### 2. Create a Virtual Environment
+### 2. Backend Setup
 
-```bash
-python -m venv venv
-```
+Create and activate a virtual environment:
 
-### 3. Activate the Virtual Environment
-
-For Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
+python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-### 4. Install Dependencies
+Install backend dependencies:
 
-```bash
+```powershell
 pip install -r requirements.txt
 ```
 
-### 5. Configure the Database
+Configure the required environment variables for your local PostgreSQL database and application secrets. Keep credentials private.
 
-- Install PostgreSQL.
-- Create a database named `teamup`.
-- Configure the database connection in `database.py`.
-- Keep database credentials and JWT secrets private.
+Apply database migrations:
 
-### 6. Apply Database Migrations
-
-```bash
-alembic upgrade head
+```powershell
+python -m alembic upgrade head
 ```
 
-### 7. Start the Application
+Start the backend:
 
-```bash
+```powershell
 python -m uvicorn main:app --reload
 ```
 
-## API Documentation
+Backend API: http://127.0.0.1:8000
 
-Once the application is running, access the interactive API documentation:
+API Documentation: http://127.0.0.1:8000/docs
 
-- **Swagger UI:** http://127.0.0.1:8000/docs
-- **ReDoc:** http://127.0.0.1:8000/redoc
+### 3. Frontend Setup
+
+Open another terminal:
+
+```powershell
+cd frontend
+npm install
+```
+
+Configure the frontend API URL in `frontend/.env.local`:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+Start the frontend development server:
+
+```powershell
+npm run dev
+```
+
+Frontend: http://localhost:3000
+
+## Deployment
+
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** PostgreSQL (Neon)
 
 ## Project Status
 
-Backend development is currently in progress.
+TeamUp is an actively developed full-stack project.
 
-Planned improvements include:
-- Completing backend functionality.
-- Building a frontend application.
-- Deploying the application to a production environment.
+The core application includes authentication, project and task management, team collaboration, notifications, and workspace-level access control.
+
+Further improvements and features are being developed.
 
 ## Author
 
