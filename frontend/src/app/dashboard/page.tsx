@@ -660,7 +660,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[#fafafa] text-[#252932]">
       {/* Top toolbar */}
-      <header className="sticky top-0 z-10 flex h-[58px] items-center justify-between border-b border-[#e9eaed] bg-white px-5 lg:px-8">
+      <header className="sticky top-0 z-10 flex h-[58px] items-center justify-between gap-2 border-b border-[#e9eaed] bg-white px-3 sm:px-5 lg:px-8">
         <div className="flex items-center gap-2 text-sm">
           <span className="font-medium text-[#343944]">
             My Workspace
@@ -703,10 +703,10 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1450px] px-5 py-8 lg:px-9 lg:py-10">
+      <main className="mx-auto max-w-[1450px] px-4 py-6 sm:px-5 sm:py-8 lg:px-9 lg:py-10">
         {/* Personalized greeting */}
         <section className="mb-8 animate-[greetingEnter_650ms_ease-out_both]">
-          <h1 className="text-[30px] font-semibold tracking-[-1px] text-[#252932] sm:text-[34px]">
+         <h1 className="text-2xl font-semibold tracking-[-1px] text-[#252932] sm:text-[34px]">
             {timeGreeting}, {displayName}
           </h1>
 
@@ -973,7 +973,7 @@ export default function DashboardPage() {
                   filteredTasks.map((task) => (
                     <div
                       key={`${task.project_id}-${task.id}`}
-                      className="group flex flex-wrap items-center gap-3 border-b border-[#f0f1f3] px-4 py-4 last:border-0 hover:bg-[#fcfcfd]"
+                      className="group flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#f0f1f3] px-3 py-3 sm:gap-3 sm:px-4 sm:py-4 last:border-0 hover:bg-[#fcfcfd]"
                     >
                       <button
                         type="button"
