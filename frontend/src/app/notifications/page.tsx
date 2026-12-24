@@ -42,6 +42,7 @@ export default function NotificationsPage() {
 
         if (!cancelled) {
           setNotifications(response.data);
+          window.dispatchEvent(new Event("notifications-updated"));
         }
       } catch (error) {
         console.error("Unable to load notifications:", error);
@@ -76,6 +77,8 @@ export default function NotificationsPage() {
           notification.id === id ? response.data : notification
         )
       );
+
+      window.dispatchEvent(new Event("notifications-updated"));
     } catch (error) {
       console.error("Unable to mark notification as read:", error);
       setPageError("Unable to update notification. Please try again.");
@@ -93,6 +96,8 @@ export default function NotificationsPage() {
       setNotifications((previous) =>
         previous.filter((notification) => notification.id !== id)
       );
+
+      window.dispatchEvent(new Event("notifications-updated"));
     } catch (error) {
       console.error("Unable to delete notification:", error);
       setPageError("Unable to delete notification. Please try again.");

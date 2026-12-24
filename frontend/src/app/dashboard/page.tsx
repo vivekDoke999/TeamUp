@@ -70,6 +70,10 @@ interface CurrentUser {
   name?: string;
 }
 
+interface Notification {
+  is_read: boolean;
+}
+
 type PriorityFilter = "all" | "high" | "medium" | "low";
 
 export default function DashboardPage() {
@@ -80,6 +84,9 @@ export default function DashboardPage() {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [activities, setActivities] = useState<DashboardActivity[]>([]);
   const [activityReferenceTime, setActivityReferenceTime] = useState<number>(0);
+
+  // Unread notification status
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
 
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [loadingTasks, setLoadingTasks] = useState(true);
@@ -314,6 +321,51 @@ export default function DashboardPage() {
 
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  // Fetch unread notifications and keep the status updated
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchUnreadNotifications() {
+      try {
+        const response = await api.get<Notification[]>("/notifications/me");
+
+        if (!cancelled) {
+          setHasUnreadNotifications(
+            response.data.some((notification) => !notification.is_read)
+          );
+        }
+      } catch (error) {
+        console.error("Unable to load unread notifications:", error);
+      }
+    }
+
+    function handleNotificationUpdate() {
+      fetchUnreadNotifications();
+    }
+
+    fetchUnreadNotifications();
+
+    const interval = window.setInterval(
+      fetchUnreadNotifications,
+      30_000
+    );
+
+    window.addEventListener(
+      "notifications-updated",
+      handleNotificationUpdate
+    );
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+
+      window.removeEventListener(
+        "notifications-updated",
+        handleNotificationUpdate
+      );
     };
   }, []);
 
@@ -657,6 +709,10 @@ export default function DashboardPage() {
     router.push(`/projects/${projectId}`);
   }
 
+  // Show the Bell dot for pending invitations or unread notifications
+  const hasDashboardAlerts =
+    invitations.length > 0 || hasUnreadNotifications;
+
   return (
     <div className="min-h-screen bg-[#fafafa] text-[#252932]">
       {/* Top toolbar */}
@@ -687,9 +743,16 @@ export default function DashboardPage() {
             type="button"
             aria-label="Notifications"
             onClick={() => router.push("/notifications")}
-            className="rounded-md p-2 text-[#777e89] hover:bg-[#f3f4f5]"
+            className="relative rounded-md p-2 text-[#777e89] hover:bg-[#f3f4f5]"
           >
             <Bell size={17} />
+
+            {hasDashboardAlerts && (
+              <span
+                aria-label="Unread notifications or pending invitations"
+                className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"
+              />
+            )}
           </button>
 
           <button
@@ -706,7 +769,7 @@ export default function DashboardPage() {
       <main className="mx-auto max-w-[1450px] px-4 py-6 sm:px-5 sm:py-8 lg:px-9 lg:py-10">
         {/* Personalized greeting */}
         <section className="mb-8 animate-[greetingEnter_650ms_ease-out_both]">
-         <h1 className="text-2xl font-semibold tracking-[-1px] text-[#252932] sm:text-[34px]">
+          <h1 className="text-2xl font-semibold tracking-[-1px] text-[#252932] sm:text-[34px]">
             {timeGreeting}, {displayName}
           </h1>
 
