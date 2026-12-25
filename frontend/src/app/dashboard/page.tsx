@@ -114,6 +114,7 @@ export default function DashboardPage() {
   const [taskTitle, setTaskTitle] = useState("");
   const [taskDescription, setTaskDescription] = useState("");
   const [taskPriority, setTaskPriority] = useState("medium");
+  const [taskDueDate, setTaskDueDate] = useState("");
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [creatingTask, setCreatingTask] = useState(false);
   const [createTaskError, setCreateTaskError] = useState("");
@@ -509,6 +510,7 @@ export default function DashboardPage() {
           title: taskTitle.trim(),
           description: taskDescription.trim(),
           priority: taskPriority,
+          due_date: taskDueDate || null,
         }
       );
 
@@ -529,6 +531,7 @@ export default function DashboardPage() {
       setTaskTitle("");
       setTaskDescription("");
       setTaskPriority("medium");
+      setTaskDueDate("");
       setSelectedProjectId("");
       setShowTaskForm(false);
     } catch (error) {
@@ -1147,6 +1150,22 @@ export default function DashboardPage() {
                       <option value="medium">Medium priority</option>
                       <option value="high">High priority</option>
                     </select>
+
+                    {/* Due date calendar */}
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-[#606875]">
+                        Due date
+                      </label>
+
+                      <input
+                        type="date"
+                        value={taskDueDate}
+                        onChange={(event) =>
+                          setTaskDueDate(event.target.value)
+                        }
+                        className="h-10 w-full rounded-md border border-[#e8e9ec] bg-white px-3 text-sm outline-none transition focus:border-[#526b91]"
+                      />
+                    </div>
 
                     {createTaskError && (
                       <p className="text-xs text-red-600">
