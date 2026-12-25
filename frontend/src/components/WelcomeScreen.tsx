@@ -87,7 +87,7 @@ export default function WelcomeScreen() {
       };
     }
 
-    // Warm up the backend while a new user views the welcome screen.
+    // Warm up backend while new users view the welcome screen.
     void waitForBackend();
 
     const exitTimer = window.setTimeout(() => {
@@ -145,6 +145,7 @@ export default function WelcomeScreen() {
             : "translate-y-5 scale-[0.96] opacity-0"
         }`}
       >
+        {/* Original TeamUp logo animation */}
         <div
           className={`mb-7 transition-all duration-[1100ms] ease-out ${
             visible
@@ -155,6 +156,7 @@ export default function WelcomeScreen() {
           <TeamUpLogo />
         </div>
 
+        {/* Brand name */}
         <h1
           className={`text-[42px] font-semibold tracking-[-2px] transition-all delay-200 duration-1000 ${
             visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
@@ -163,6 +165,7 @@ export default function WelcomeScreen() {
           TeamUp<span className="text-[#8FA89B]">.</span>
         </h1>
 
+        {/* Original tagline */}
         <p
           className={`mt-3 text-base font-medium tracking-tight text-[#6B7280] transition-all delay-500 duration-1000 dark:text-[#9CA3AF] ${
             visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
@@ -171,36 +174,17 @@ export default function WelcomeScreen() {
           Plan together. Build together.
         </p>
 
-        <div className="mt-9 flex items-center gap-2.5">
-          {[0, 1, 2].map((dot) => (
-            <span
-              key={dot}
-              className={`h-2 w-2 rounded-full bg-[#8FA89B] ${
-                visible ? "animate-pulse" : "opacity-0"
-              }`}
-              style={{ animationDelay: `${dot * 180}ms` }}
-            />
-          ))}
-        </div>
-
-        <p
-          className={`mt-7 text-[11px] font-medium tracking-[1.8px] text-[#92978E] transition-all delay-1000 duration-1000 ${
-            visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
-          }`}
-        >
-          A BETTER WAY TO MOVE WORK FORWARD
-        </p>
-
-        {/* Minimal Render wake-up section */}
+        {/* Render wake-up section */}
         {isAuthenticated && isPreparing && (
-          <div className="mt-14 flex flex-col items-center transition-all duration-700">
+          <div className="mt-9 flex flex-col items-center transition-all duration-700">
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               Getting your
               <br />
               workspace ready
             </h2>
 
-            <div className="mt-7 flex items-center justify-center gap-2.5">
+            {/* Loading dots */}
+            <div className="mt-6 flex items-center justify-center gap-2.5">
               {[0, 1, 2].map((dot) => (
                 <span
                   key={dot}
@@ -210,7 +194,7 @@ export default function WelcomeScreen() {
               ))}
             </div>
 
-            <p className="mt-7 text-sm font-medium text-[#92979E]">
+            <p className="mt-6 text-sm font-medium text-[#92978E]">
               {backendError
                 ? "Your workspace is taking a little longer..."
                 : "This may take a few seconds..."}
