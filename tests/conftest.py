@@ -11,7 +11,10 @@ from database import Base, DATABASE_URL, get_db
 from main import app
 
 
-TEST_DATABASE_URL = DATABASE_URL.set(database="teamup_test")
+TEST_DATABASE_URL = DATABASE_URL.set(
+    database="teamup_test",
+    query={"sslmode": "disable"}
+)
 
 test_engine = create_engine(TEST_DATABASE_URL)
 

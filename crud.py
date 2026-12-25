@@ -377,10 +377,31 @@ def delete_project(db: Session, project_id: int):
     if db_project is None:
         return False
 
-    db.delete(db_project)
-    db.commit()
+    try:
+        db.query(Notification).filter(
+            Notification.project_id == project_id
+        ).delete(synchronize_session=False)
 
-    return True
+        db.query(ActivityLog).filter(
+            ActivityLog.project_id == project_id
+        ).delete(synchronize_session=False)
+
+        db.query(ProjectMember).filter(
+            ProjectMember.project_id == project_id
+        ).delete(synchronize_session=False)
+
+        db.query(Task).filter(
+            Task.project_id == project_id
+        ).delete(synchronize_session=False)
+
+        db.delete(db_project)
+        db.commit()
+
+        return True
+
+    except Exception:
+        db.rollback()
+        raise
 
 
 # USER REGISTRATION

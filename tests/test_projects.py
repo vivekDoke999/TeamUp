@@ -342,3 +342,108 @@ def test_invitation_rejection(
     )
 
     assert access_response.status_code == 403
+
+
+def test_owner_can_delete_project_with_related_records(
+    auth_client, create_user, db_session
+):
+    from models import (
+        Projects,
+        ProjectMember,
+        Task,
+        ActivityLog,
+        Notification,
+        User,
+    )
+
+    # Create project.
+    response = auth_client.post(
+        "/projects/",
+        json={
+            "project_name": "Delete Test Project",
+            "project_description": "Testing complete deletion",
+            "project_status": "active"
+        }
+    )
+
+    assert response.status_code == 201
+    project_id = response.json()["id"]
+
+    # Create another user.
+    member, _ = create_user(
+        "delete_member",
+        "delete_member@example.com"
+    )
+
+    # Add project membership.
+    membership = ProjectMember(
+        project_id=project_id,
+        user_id=member.id,
+        role="member",
+        status="accepted"
+    )
+
+    # Add task.
+    task = Task(
+        project_id=project_id,
+        title="Test Task",
+        description="Task for deletion testing",
+        status="todo",
+        priority="medium"
+    )
+
+    db_session.add_all([membership, task])
+    db_session.commit()
+    db_session.refresh(task)
+
+    # Add activity log and notification.
+    activity = ActivityLog(
+        user_id=member.id,
+        project_id=project_id,
+        task_id=task.id,
+        action="created",
+        description="Test activity"
+    )
+
+    notification = Notification(
+        user_id=member.id,
+        project_id=project_id,
+        task_id=task.id,
+        message="Test notification"
+    )
+
+    db_session.add_all([activity, notification])
+    db_session.commit()
+
+    # Delete project as owner.
+    delete_response = auth_client.delete(
+        f"/projects/{project_id}"
+    )
+
+    assert delete_response.status_code == 200
+
+    # Verify project and all related records are deleted.
+    assert db_session.query(Projects).filter_by(
+        id=project_id
+    ).first() is None
+
+    assert db_session.query(ProjectMember).filter_by(
+        project_id=project_id
+    ).count() == 0
+
+    assert db_session.query(Task).filter_by(
+        project_id=project_id
+    ).count() == 0
+
+    assert db_session.query(ActivityLog).filter_by(
+        project_id=project_id
+    ).count() == 0
+
+    assert db_session.query(Notification).filter_by(
+        project_id=project_id
+    ).count() == 0
+
+    # Member account must remain intact.
+    assert db_session.query(User).filter_by(
+        id=member.id
+    ).first() is not None
