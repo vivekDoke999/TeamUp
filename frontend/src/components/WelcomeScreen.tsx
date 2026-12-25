@@ -191,21 +191,29 @@ export default function WelcomeScreen() {
           A BETTER WAY TO MOVE WORK FORWARD
         </p>
 
+        {/* Minimal Render wake-up section */}
         {isAuthenticated && isPreparing && (
-          <div className="mt-9 max-w-sm transition-all duration-500">
-            <h2 className="text-lg font-semibold tracking-tight">
-              Getting your workspace ready
+          <div className="mt-14 flex flex-col items-center transition-all duration-700">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Getting your
+              <br />
+              workspace ready
             </h2>
 
-            <p className="mt-2 text-sm leading-6 text-[#6B7280] dark:text-[#9CA3AF]">
-              A better way to organize projects, manage tasks, and work
-              together with your team.
-            </p>
+            <div className="mt-7 flex items-center justify-center gap-2.5">
+              {[0, 1, 2].map((dot) => (
+                <span
+                  key={dot}
+                  className="h-2 w-2 rounded-full bg-[#8FA89B] animate-pulse"
+                  style={{ animationDelay: `${dot * 180}ms` }}
+                />
+              ))}
+            </div>
 
-            <p className="mt-4 text-xs text-[#92978E]">
+            <p className="mt-7 text-sm font-medium text-[#92979E]">
               {backendError
-                ? "Your workspace is taking a little longer to prepare."
-                : "Preparing your workspace..."}
+                ? "Your workspace is taking a little longer..."
+                : "This may take a few seconds..."}
             </p>
 
             {backendError && (
@@ -213,7 +221,7 @@ export default function WelcomeScreen() {
                 type="button"
                 onClick={handleRetry}
                 disabled={retrying}
-                className="mt-4 rounded-md bg-[#252932] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#3b414d] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-5 rounded-lg border border-[#8FA89B]/40 px-5 py-2.5 text-sm font-medium transition hover:bg-[#8FA89B]/10 disabled:opacity-50"
               >
                 {retrying ? "Trying again..." : "Try again"}
               </button>
